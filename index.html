@@ -10,6 +10,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="맥체인 2독">
     <title>맥체인 2독</title>
+    <script>
+        (function () {
+            try {
+                var s = localStorage.getItem('mcheyne_skin');
+                if (s && s !== 'classic') document.documentElement.setAttribute('data-skin', s);
+            } catch (e) {}
+        })();
+    </script>
     <meta name="claude:search" content="맥체인 성경읽기표로 1년에 성경을 두 번 읽는 휴대폰용 체크리스트입니다. 날마다 8개 본문을 눌러 체크하고, 주간·월간 달력에서 완독한 날과 일부 읽은 날을 색으로 확인합니다. 파란 헤더에 이번 달·올해 진행률과 밀린 읽기 수가 표시되며, 기록을 백업하고 복원할 수 있습니다.">
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzE1NjVDMCIvPjxyZWN0IHg9IjExMCIgeT0iMTEwIiB3aWR0aD0iMjkyIiBoZWlnaHQ9IjI5MiIgcng9IjEwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjM2IiB5PSIxMTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxODAiIGZpbGw9IiNGRkIzMDAiLz48L3N2Zz4=">
@@ -18,338 +26,310 @@
     <link rel="manifest" href="manifest.json">
 
     <style>
+        /* ───────── 디자인(스킨) 변수 — 5가지 중 선택 ───────── */
         :root {
-            --primary-color: #1565C0;
-            --primary-dark: #0D47A1;
-            --bg-color: #F0F4F8;
-            --card-bg: #ffffff;
-            --text-color: #333;
-            --border-color: #E0E0E0;
-            /* [수정] 파란 배경 위 글자 대비 강화 */
-            --month-color: #FFE082;
-            --year-color: #A7FFFF;
-            --checked-theme: #26A69A;
-            --checked-bg: #E0F2F1;
-            --partial-color: #FFA000;
-            --track-color: rgba(255, 255, 255, 0.25);
-            --sun-color: #E53935;
-            --sat-color: #1E88E5;
+            --bg: #F0F4F8; --card: #ffffff; --text: #333; --strong: #222; --muted: #888; --border: #E0E0E0; --soft: #F5F5F5;
+            --hd-bg: #1565C0; --hd-text: #ffffff; --hd-sub: rgba(255,255,255,0.78); --hd-tile: rgba(255,255,255,0.14); --hd-track: rgba(255,255,255,0.25);
+            --acc-month: #FFE082; --acc-year: #A7FFFF; --acc-missed: #FFE082; --acc-ok: #B9F6CA;
+            --primary: #1565C0; --primary-soft: #E3F2FD;
+            --checked: #26A69A; --checked-bg: #E0F2F1; --partial: #FFA000; --sun: #E53935; --sat: #1E88E5;
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --title-font: inherit;
+        }
+        /* 2. 새벽 (다크) */
+        :root[data-skin="dawn"] {
+            --bg: #070C17; --card: #111A2B; --text: #D7DEEA; --strong: #F1F5F9; --muted: #8A98AE; --border: #22304A; --soft: #1A2539;
+            --hd-bg: #0E1A30; --hd-text: #EEF2F8; --hd-sub: #8EA0BC; --hd-tile: rgba(255,255,255,0.06); --hd-track: rgba(255,255,255,0.12);
+            --acc-month: #FCD34D; --acc-year: #7DD3FC; --acc-missed: #FCA5A5; --acc-ok: #86EFAC;
+            --primary: #60A5FA; --primary-soft: #1B2F4D;
+            --checked: #34D399; --checked-bg: #0E2D29; --partial: #F59E0B; --sun: #F87171; --sat: #60A5FA;
+            --shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        /* 3. 숲 (그린) */
+        :root[data-skin="forest"] {
+            --bg: #ECF1EC; --border: #DCE5DE; --soft: #F1F5F2;
+            --hd-bg: #1E4D3C; --hd-tile: rgba(255,255,255,0.12); --hd-track: rgba(255,255,255,0.22);
+            --acc-month: #F3D57A; --acc-year: #BFE8C9; --acc-missed: #F3D57A; --acc-ok: #BFE8C9;
+            --primary: #2C6A53; --primary-soft: #E2EEE8;
+            --checked: #2E7D5B; --checked-bg: #E3F1EA; --sat: #2C6A9A;
+        }
+        /* 4. 미니멀 (화이트) */
+        :root[data-skin="minimal"] {
+            --bg: #F2F2F3; --text: #27272A; --strong: #09090B; --muted: #8A8A93; --border: #E4E4E7; --soft: #F4F4F5;
+            --hd-bg: #FFFFFF; --hd-text: #09090B; --hd-sub: #71717A; --hd-tile: #F4F4F5; --hd-track: #E4E4E7;
+            --acc-month: #D97706; --acc-year: #2563EB; --acc-missed: #DC2626; --acc-ok: #16A34A;
+            --primary: #18181B; --primary-soft: #F4F4F5;
+            --checked: #2563EB; --checked-bg: #EFF4FF; --partial: #F59E0B; --sat: #2563EB;
+        }
+        /* 5. 노을 (웜) */
+        :root[data-skin="sunset"] {
+            --bg: #F8EFE9; --border: #EBDDD3; --soft: #FAF3EE;
+            --hd-bg: #B9502B; --hd-tile: rgba(255,255,255,0.15); --hd-track: rgba(255,255,255,0.28);
+            --acc-month: #FFE3B3; --acc-year: #FFF4E3; --acc-missed: #FFE3B3; --acc-ok: #FFF4E3;
+            --primary: #B9502B; --primary-soft: #FBE7DD;
+            --checked: #9C5B3B; --checked-bg: #F8EAE1; --partial: #E08A00; --sat: #3B6EA8;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            background-color: var(--bg); color: var(--text);
             margin: 0; padding: 0;
-            height: 100vh;
-            height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            /* [추가] 두 번 탭 확대는 막고, 두 손가락 확대는 허용 */
-            touch-action: manipulation;
+            height: 100vh; height: 100dvh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; touch-action: manipulation;
+            transition: background-color 0.25s;
         }
 
         .container {
-            width: 95%;
-            max-width: 450px;
-            height: 96vh;
-            height: 96dvh;
-            background: var(--card-bg);
-            display: flex;
-            flex-direction: column;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-            overflow: hidden;
-            position: relative;
+            width: 95%; max-width: 450px;
+            height: 96vh; height: 96dvh;
+            background: var(--card);
+            display: flex; flex-direction: column;
+            border-radius: 24px; box-shadow: var(--shadow);
+            overflow: hidden; position: relative;
         }
 
-        /* ───────── 1. 상단 헤더 ───────── */
+        /* ───────── 1. 헤더 — 날짜 한 줄 + 통계 3칸 ───────── */
         header {
-            background: var(--primary-color);
-            color: white;
-            padding: 16px 20px 12px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 10;
+            background: var(--hd-bg); color: var(--hd-text);
+            padding: 14px 14px 14px 18px;
+            flex-shrink: 0; position: relative; z-index: 10;
+        }
+        :root[data-skin="minimal"] header { border-bottom: 1px solid var(--border); }
+        .hd-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .hd-sub { font-size: 0.74rem; font-weight: 600; color: var(--hd-sub); letter-spacing: -0.2px; }
+        .hd-day { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.6px; margin-top: 1px; font-family: var(--title-font); }
+        .hd-day .not-today {
+            font-size: 0.68rem; font-weight: 700; vertical-align: 3px; margin-left: 6px;
+            padding: 2px 7px; border-radius: 8px; background: var(--hd-tile); color: var(--hd-sub);
         }
 
         .menu-btn {
-            position: absolute; top: 10px; right: 10px;
+            position: relative; flex-shrink: 0;
             width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(255,255,255,0.12); border: none; color: #fff;
+            background: var(--hd-tile); border: none; color: var(--hd-text);
             font-size: 1.3rem; line-height: 1; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
         }
-        .menu-btn:active { background: rgba(255,255,255,0.3); }
+        .menu-btn:active { opacity: 0.7; }
         .menu-btn .alert-dot {
-            position: absolute; top: 7px; right: 7px; width: 8px; height: 8px;
-            border-radius: 50%; background: #FF5252; border: 1.5px solid var(--primary-color);
-            display: none;
+            position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
+            border-radius: 50%; background: #FF5252; border: 1.5px solid var(--hd-bg); display: none;
         }
         .menu-btn.needs-backup .alert-dot { display: block; }
 
-        .goal-badge {
-            background: rgba(255,255,255,0.2);
-            padding: 3px 12px; border-radius: 20px;
-            font-size: 0.75rem; font-weight: 500; margin-bottom: 4px;
+        .hd-stats { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 7px; }
+        .stat {
+            background: var(--hd-tile); border-radius: 12px; padding: 8px 10px 9px 10px;
+            min-width: 0; border: none; color: inherit; font-family: inherit; text-align: left;
         }
-        h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 2px; }
-        .current-date { font-size: 0.85rem; opacity: 0.95; margin-bottom: 8px; }
+        .stat-label { font-size: 0.7rem; font-weight: 600; color: var(--hd-sub); white-space: nowrap; }
+        .stat-value { font-size: 1.08rem; font-weight: 800; margin: 1px 0 5px 0; letter-spacing: -0.3px; white-space: nowrap; }
+        .stat.month .stat-value { color: var(--acc-month); }
+        .stat.year .stat-value { color: var(--acc-year); }
+        .progress-track { background: var(--hd-track); height: 4px; border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; border-radius: 2px; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        #monthBar { background: var(--acc-month); }
+        #yearBar { background: var(--acc-year); }
 
-        .progress-section { display: flex; gap: 20px; width: 100%; max-width: 300px; padding: 0 5px; }
-        .progress-item { flex: 1; }
-        .progress-info {
-            display: flex; justify-content: space-between;
-            font-size: 0.75rem; margin-bottom: 3px; font-weight: 700;
-        }
-        .progress-item.month .progress-info { color: var(--month-color); }
-        .progress-item.year .progress-info { color: var(--year-color); }
-        .progress-track { background: var(--track-color); height: 5px; border-radius: 3px; overflow: hidden; width: 100%; }
-        .progress-fill { height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        #monthBar { background: var(--month-color); }
-        #yearBar { background: var(--year-color); }
-
-        /* [추가] 진도 대비 표시 */
-        .pace {
-            margin-top: 9px; font-size: 0.78rem; font-weight: 600;
-            background: rgba(0,0,0,0.15); padding: 4px 12px; border-radius: 12px;
-            text-align: center;
-        }
-        .pace b { color: #FFE082; }
-        .pace.ok b { color: #B9F6CA; }
-        /* [추가] 밀린 읽기 버튼: 누르면 밀린 날짜 목록이 열림 */
-        button.pace { border: none; color: #fff; font-family: inherit; padding: 6px 14px; border-radius: 14px; }
-        button.pace.has-missed { cursor: pointer; background: rgba(0,0,0,0.25); box-shadow: 0 0 0 1px rgba(255,224,130,0.55); }
-        button.pace.has-missed:active { background: rgba(0,0,0,0.38); }
+        /* 밀린 읽기 칸 — 누르면 목록 */
+        .stat.missed .stat-value { color: var(--acc-missed); }
+        .stat.missed .stat-foot { font-size: 0.7rem; font-weight: 600; color: var(--hd-sub); white-space: nowrap; }
+        .stat.missed.has-missed { cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--acc-missed); }
+        .stat.missed.has-missed:active { opacity: 0.75; }
+        .stat.missed.ok .stat-value { color: var(--acc-ok); }
 
         /* ───────── 2. 리스트 영역 ───────── */
         .list-container {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 16px 20px;
-            background: #fff;
-            display: flex;
-            flex-direction: column;
-            /* [버그수정] center → safe center : 공간이 부족하면 위부터 채워 잘리지 않음 */
-            justify-content: center;
-            justify-content: safe center;
+            min-height: 0; overflow-y: auto;
+            padding: 14px 18px 12px 18px;
+            background: var(--card);
+            display: flex; flex-direction: column;
         }
-        .list-inner { width: 100%; }
+        /* [수정] 주간 보기: 목록이 남는 공간을 채움 / 월간 보기: 목록은 필요한 만큼만, 남는 공간은 달력이 채움 */
+        .container.cal-week .list-container { flex: 1 1 auto; justify-content: center; justify-content: safe center; }
+        .container.cal-month .list-container { flex: 0 1 auto; }
 
-        .list-head {
-            display: flex; justify-content: space-between; align-items: baseline;
-            margin: 0 2px 10px 2px;
-        }
-        .list-title { font-size: 0.95rem; font-weight: 700; color: #333; }
-        .day-count { font-size: 0.85rem; font-weight: 700; color: #888; transition: color 0.2s; }
-        .day-count.done { color: var(--checked-theme); }
+        .list-inner { width: 100%; }
+        .list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 10px 2px; }
+        .list-title { font-size: 0.95rem; font-weight: 700; color: var(--strong); }
+        .day-count { font-size: 0.85rem; font-weight: 700; color: var(--muted); transition: color 0.2s; }
+        .day-count.done { color: var(--checked); }
 
         .chapter-list {
             list-style: none; padding: 0; margin: 0;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            width: 100%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%;
         }
-
         .chapter-item {
-            display: flex; align-items: center;
-            padding: 0 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px; cursor: pointer;
-            transition: transform 0.1s ease, background 0.1s ease; background: #fff;
-            height: 58px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-            min-width: 0;
-            user-select: none; -webkit-user-select: none;
+            display: flex; align-items: center; padding: 0 10px;
+            border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+            transition: transform 0.1s ease, background 0.1s ease; background: var(--card);
+            height: 56px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            min-width: 0; user-select: none; -webkit-user-select: none;
         }
-        .chapter-item:active { transform: scale(0.97); background: #f8f9fa; }
-
+        .container.cal-week .chapter-item { height: clamp(56px, calc(11dvh - 20px), 80px); }
+        .container.cal-week .chapter-list { gap: clamp(9px, 1.6dvh, 14px); }
+        .container.cal-week .list-container { padding-bottom: 8px; }
+        .container.cal-month .chapter-item { height: 50px; }
+        .container.cal-month .list-container { padding-top: 10px; padding-bottom: 8px; }
+        .container.cal-month .list-head { margin-bottom: 8px; }
+        .container.cal-month .chapter-list { gap: 8px; }
+        .chapter-item:active { transform: scale(0.97); background: var(--soft); }
         .checkbox {
-            width: 22px; height: 22px;
-            border: 2px solid #ccc; border-radius: 50%;
-            margin-right: 9px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 50%;
+            margin-right: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
         }
-
-        /* [수정] 책 이름(위, 작게) + 장(아래, 크게) 두 줄 구성 → 긴 이름 잘림 해결 */
         .chapter-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-        .chapter-book {
-            font-size: 0.74rem; font-weight: 600; color: #888;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .chapter-ch {
-            font-size: 1rem; font-weight: 700; color: #333; letter-spacing: -0.3px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
+        .chapter-book { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chapter-ch { font-size: 1rem; font-weight: 700; color: var(--strong); letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .chapter-ch.long { font-size: 0.86rem; }
         .chapter-ch.xlong { font-size: 0.78rem; letter-spacing: -0.5px; }
 
-        .chapter-item.checked {
-            background-color: var(--checked-bg); border-color: var(--checked-theme);
-            box-shadow: inset 0 0 0 1px var(--checked-theme);
-        }
-        .chapter-item.checked .checkbox { background: var(--checked-theme); border-color: var(--checked-theme); }
+        .chapter-item.checked { background-color: var(--checked-bg); border-color: var(--checked); box-shadow: inset 0 0 0 1px var(--checked); }
+        .chapter-item.checked .checkbox { background: var(--checked); border-color: var(--checked); }
         .chapter-item.checked .checkbox::after { content: '✔'; color: white; font-size: 13px; }
-        .chapter-item.checked .chapter-book { color: var(--checked-theme); opacity: 0.8; }
-        .chapter-item.checked .chapter-ch { color: var(--checked-theme); text-decoration: line-through; opacity: 0.9; }
+        .chapter-item.checked .chapter-book { color: var(--checked); opacity: 0.8; }
+        .chapter-item.checked .chapter-ch { color: var(--checked); text-decoration: line-through; opacity: 0.9; }
 
-        /* [추가] 완독 표시 */
         .done-banner {
-            margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700;
-            color: var(--checked-theme); background: var(--checked-bg);
-            border-radius: 12px; padding: 9px; display: none;
+            margin-top: 10px; text-align: center; font-size: 0.86rem; font-weight: 700;
+            color: var(--checked); background: var(--checked-bg); border-radius: 12px; padding: 8px; display: none;
         }
         .done-banner.show { display: block; animation: pop 0.35s ease; }
         @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        /* ───────── 3. 달력 ───────── */
-        .calendar-section {
-            padding: 0 16px calc(14px + env(safe-area-inset-bottom)) 16px;
-            border-top: 1px solid #f0f0f0;
-            background: #fff;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .cal-nav {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 0 6px 0; flex-shrink: 0;
-        }
-        .cal-nav-left { display: flex; align-items: center; }
-        .cal-nav-right { display: flex; align-items: center; gap: 6px; }
-        .cal-btn {
-            background: none; border: none; font-size: 1.1rem; cursor: pointer;
-            width: 36px; height: 36px; color: #666; border-radius: 50%;
-        }
-        .cal-btn:active { background: #eee; }
-        .cal-title { font-weight: bold; font-size: 1.02rem; color: #333; min-width: 92px; text-align: center; }
-        .pill-btn {
-            border: 1px solid var(--border-color); background: #fff; color: #555;
-            font-size: 0.78rem; font-weight: 600; padding: 6px 11px; border-radius: 16px; cursor: pointer;
-            font-family: inherit;
-        }
-        .pill-btn:active { background: #f0f0f0; }
-        .pill-btn.today-btn { color: var(--primary-color); border-color: #BBDEFB; }
-
-        .calendar-grid {
-            display: grid; grid-template-columns: repeat(7, 1fr);
-            gap: 3px; text-align: center;
-        }
-        .cal-day-header {
-            font-size: 0.72rem; color: #888; font-weight: 600; height: 22px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .cal-day-header.sun { color: var(--sun-color); }
-        .cal-day-header.sat { color: var(--sat-color); }
-
-        .cal-day {
-            position: relative;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border-radius: 10px; font-size: 0.86rem; cursor: pointer;
-            color: #444; height: 36px; border: 2px solid transparent;
-            transition: background 0.15s;
-        }
-        .cal-day.sun { color: var(--sun-color); }
-        .cal-day.sat { color: var(--sat-color); }
-        .cal-day.other-month { opacity: 0.35; }
-        .cal-day.empty { pointer-events: none; }
-
-        /* [추가] 날짜별 읽기 상태: 완독 = 초록 칸, 일부 = 주황 점 */
-        .cal-day.full { background: var(--checked-bg); color: var(--checked-theme); font-weight: 700; }
-        .cal-day .dot {
-            position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
-            width: 5px; height: 5px; border-radius: 50%; background: var(--partial-color);
-        }
-        .cal-day.full .dot { display: none; }
-        .cal-day.missed .dot { background: var(--sun-color); }
-
-        .cal-day.today { border-color: var(--primary-color); font-weight: 800; }
-        .cal-day.selected { background: var(--primary-color); color: white; font-weight: bold; border-color: var(--primary-color); }
-        .cal-day.selected .dot { background: #fff; }
-        .cal-day.selected.full::after {
-            content: '✔'; position: absolute; top: 1px; right: 3px; font-size: 9px; color: #B9F6CA;
-        }
-
-        .cal-legend {
-            display: flex; justify-content: center; gap: 14px; margin-top: 8px;
-            font-size: 0.7rem; color: #999;
-        }
-        .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
-        .lg-full { width: 10px; height: 10px; border-radius: 3px; background: var(--checked-bg); border: 1px solid var(--checked-theme); }
-        .lg-part { width: 6px; height: 6px; border-radius: 50%; background: var(--partial-color); }
-        .lg-miss { width: 6px; height: 6px; border-radius: 50%; background: var(--sun-color); }
-
-        /* ───────── 4. 메뉴(백업) 시트 ───────── */
-        .sheet-backdrop {
-            position: absolute; inset: 0; background: rgba(0,0,0,0.35);
-            opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
-        }
-        .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-        .sheet {
-            position: absolute; left: 0; right: 0; bottom: 0;
-            background: #fff; border-radius: 20px 20px 0 0;
-            padding: 18px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
-            transform: translateY(105%); transition: transform 0.25s ease; z-index: 51;
-        }
-        .sheet.open { transform: translateY(0); }
-        .sheet { max-height: 85%; overflow-y: auto; }
-
-        /* [추가] 밀린 읽기 목록 */
-        .missed-list { list-style: none; margin: 0 0 12px 0; padding: 0; }
-        .missed-day {
-            display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer;
-            border: 1px solid var(--border-color); background: #fff; border-radius: 12px;
-            padding: 11px 12px; margin-bottom: 8px;
-        }
-        .missed-day:active { background: #f5f5f5; }
-        .missed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
-        .missed-date { font-size: 0.92rem; font-weight: 700; color: #333; }
-        .missed-date.sun { color: var(--sun-color); }
-        .missed-date.sat { color: var(--sat-color); }
-        .missed-stat { font-size: 0.78rem; font-weight: 700; color: var(--sun-color); }
-        .missed-stat.part { color: var(--partial-color); }
-        .missed-stat::after { content: ' ›'; color: #aaa; }
-        .missed-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-        .missed-chips span {
-            font-size: 0.76rem; color: #555; background: #F5F5F5; border-radius: 8px; padding: 3px 8px;
-        }
         .next-missed {
-            display: none; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px;
-            border: 1px solid #FFE0B2; background: #FFF8E1; color: #E65100;
+            display: none; width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px;
+            border: 1px solid var(--partial); background: var(--soft); color: var(--partial);
             font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer;
         }
         .next-missed.show { display: block; }
-        .next-missed:active { background: #FFECB3; }
-        .sheet h2 { margin: 0 0 4px 0; font-size: 1.05rem; }
-        .sheet .sheet-desc { font-size: 0.8rem; color: #777; margin: 0 0 14px 0; line-height: 1.5; }
-        .sheet-btn {
-            display: block; width: 100%; text-align: left;
-            padding: 13px 14px; margin-bottom: 8px; border-radius: 12px;
-            border: 1px solid var(--border-color); background: #fafafa;
-            font-size: 0.92rem; font-weight: 600; color: #333; cursor: pointer; font-family: inherit;
+        .next-missed:active { opacity: 0.75; }
+
+        /* ───────── 3. 달력 ───────── */
+        .calendar-section {
+            padding: 0 14px calc(10px + env(safe-area-inset-bottom)) 14px;
+            border-top: 1px solid var(--border); background: var(--card);
+            display: flex; flex-direction: column;
         }
-        .sheet-btn small { display: block; font-weight: 400; color: #888; font-size: 0.75rem; margin-top: 2px; }
-        .sheet-btn:active { background: #f0f0f0; }
-        .sheet-btn.close { text-align: center; background: #fff; color: #666; margin-bottom: 0; }
+        .container.cal-week .calendar-section { flex: 0 0 auto; }
+        .container.cal-month .calendar-section { flex: 1 1 0px; min-height: 292px; }
+
+        .cal-nav { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 4px 0; flex-shrink: 0; }
+        .cal-nav-left { display: flex; align-items: center; }
+        .cal-nav-right { display: flex; align-items: center; gap: 6px; }
+        .cal-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; width: 36px; height: 36px; color: var(--muted); border-radius: 50%; }
+        .cal-btn:active { background: var(--soft); }
+        .cal-title { font-weight: 700; font-size: 1rem; color: var(--strong); min-width: 92px; text-align: center; }
+        .pill-btn {
+            border: 1px solid var(--border); background: var(--card); color: var(--text);
+            font-size: 0.78rem; font-weight: 600; padding: 6px 11px; border-radius: 16px; cursor: pointer; font-family: inherit;
+        }
+        .pill-btn:active { background: var(--soft); }
+        .pill-btn.today-btn { color: var(--primary); border-color: var(--primary-soft); background: var(--primary-soft); }
+
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center;
+            grid-template-rows: 22px; grid-auto-rows: minmax(34px, 1fr);
+        }
+        /* 월간 보기: 남는 공간만큼 날짜 칸이 커짐 (최대 50px) */
+        .container.cal-month .calendar-grid { flex: 1 1 0px; min-height: 0; max-height: 340px; grid-auto-rows: minmax(30px, 1fr); }
+        .container.cal-month .cal-day { min-height: 30px; }
+        .cal-day-header { font-size: 0.72rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; justify-content: center; }
+        .calendar-grid .cal-day-header { min-height: 22px; }
+        .cal-day-header.sun { color: var(--sun); }
+        .cal-day-header.sat { color: var(--sat); }
+
+        .cal-day {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            border-radius: 10px; font-size: 0.86rem; cursor: pointer; color: var(--text);
+            border: 2px solid transparent; transition: background 0.15s; min-height: 32px;
+        }
+        .cal-day.sun { color: var(--sun); }
+        .cal-day.sat { color: var(--sat); }
+        .cal-day.other-month { opacity: 0.35; }
+        .cal-day.empty { pointer-events: none; }
+        .cal-day.full { background: var(--checked-bg); color: var(--checked); font-weight: 700; }
+        .cal-day .dot { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--partial); }
+        .cal-day.full .dot { display: none; }
+        .cal-day.missed .dot { background: var(--sun); }
+        .cal-day.today { border-color: var(--primary); font-weight: 800; }
+        .cal-day.selected { background: var(--primary); color: var(--card); font-weight: bold; border-color: var(--primary); }
+        :root[data-skin="dawn"] .cal-day.selected { color: #0B1220; }
+        .cal-day.selected .dot { background: var(--card); }
+        .cal-day.selected.full::after { content: '✔'; position: absolute; top: 1px; right: 3px; font-size: 9px; color: var(--acc-ok); }
+
+        .cal-legend { display: flex; justify-content: center; gap: 14px; margin-top: 6px; font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
+        .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+        .lg-full { width: 10px; height: 10px; border-radius: 3px; background: var(--checked-bg); border: 1px solid var(--checked); }
+        .lg-part { width: 6px; height: 6px; border-radius: 50%; background: var(--partial); }
+        .lg-miss { width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
+
+        /* ───────── 4. 시트 (설정·밀린 읽기) ───────── */
+        .sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
+        .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+        .sheet {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            background: var(--card); color: var(--text); border-radius: 20px 20px 0 0;
+            padding: 18px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
+            transform: translateY(105%); transition: transform 0.25s ease; z-index: 51;
+            max-height: 88%; overflow-y: auto;
+        }
+        .sheet.open { transform: translateY(0); }
+        .sheet h2 { margin: 0 0 4px 0; font-size: 1.05rem; color: var(--strong); }
+        .sheet h2.sec { margin-top: 18px; }
+        .sheet .sheet-desc { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px 0; line-height: 1.5; }
+        .sheet-btn {
+            display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--soft);
+            font-size: 0.92rem; font-weight: 600; color: var(--strong); cursor: pointer; font-family: inherit;
+        }
+        .sheet-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+        .sheet-btn:active { opacity: 0.75; }
+        .sheet-btn.close { text-align: center; background: var(--card); color: var(--muted); margin-bottom: 0; }
+        .sheet-btn.apply { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-soft); }
         #importFile { display: none; }
         .paste-box { display: none; margin-bottom: 8px; }
         .paste-box.open { display: block; }
         .paste-box textarea {
-            width: 100%; height: 90px; border: 1px solid var(--border-color); border-radius: 10px;
+            width: 100%; height: 90px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text);
             padding: 8px; font-size: 16px; font-family: monospace; resize: none;
         }
         .paste-box .row { display: flex; gap: 8px; margin-top: 6px; }
         .paste-box .row button { flex: 1; text-align: center; margin: 0; }
+
+        /* [추가] 디자인 선택 */
+        .skin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 4px; }
+        .skin-opt { border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; text-align: center; }
+        .skin-swatch {
+            display: block; height: 58px; border-radius: 12px; overflow: hidden; position: relative;
+            border: 1px solid var(--border); box-shadow: 0 0 0 0 var(--primary); transition: box-shadow 0.15s;
+        }
+        .skin-swatch i { display: block; height: 42%; }
+        .skin-swatch b { position: absolute; left: 8px; right: 8px; bottom: 9px; height: 7px; border-radius: 4px; }
+        .skin-swatch em { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; }
+        .skin-opt.on .skin-swatch { box-shadow: 0 0 0 2.5px var(--primary); }
+        .skin-name { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-top: 5px; }
+        .skin-opt.on .skin-name { color: var(--strong); }
+
+        /* 밀린 읽기 목록 */
+        .missed-list { list-style: none; margin: 0 0 12px 0; padding: 0; }
+        .missed-day {
+            display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer;
+            border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+        }
+        .missed-day:active { background: var(--soft); }
+        .missed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+        .missed-date { font-size: 0.92rem; font-weight: 700; color: var(--strong); }
+        .missed-date.sun { color: var(--sun); }
+        .missed-date.sat { color: var(--sat); }
+        .missed-stat { font-size: 0.78rem; font-weight: 700; color: var(--sun); }
+        .missed-stat.part { color: var(--partial); }
+        .missed-stat::after { content: ' ›'; color: var(--muted); }
+        .missed-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .missed-chips span { font-size: 0.76rem; color: var(--text); background: var(--soft); border-radius: 8px; padding: 3px 8px; }
 
         .toast {
             position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
@@ -359,6 +339,7 @@
         }
         .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
         ::-webkit-scrollbar { width: 0px; background: transparent; }
     </style>
 </head>
@@ -366,22 +347,30 @@
 
 <div class="container">
     <header>
-        <button class="menu-btn" id="menuBtn" aria-label="백업 메뉴">⋯<span class="alert-dot"></span></button>
-        <div class="goal-badge">1년 2독 · 매일 8항목</div>
-        <h1>맥체인 성경읽기</h1>
-        <div class="current-date" id="currentDayStr"></div>
-
-        <div class="progress-section">
-            <div class="progress-item month">
-                <div class="progress-info"><span id="monthLabel">이번 달</span> <span id="monthPercent">0.0%</span></div>
+        <div class="hd-row">
+            <div>
+                <div class="hd-sub" id="hdSub">맥체인 성경읽기 · 1년 2독</div>
+                <div class="hd-day" id="currentDayStr"></div>
+            </div>
+            <button class="menu-btn" id="menuBtn" aria-label="메뉴">⋯<span class="alert-dot"></span></button>
+        </div>
+        <div class="hd-stats">
+            <div class="stat month">
+                <div class="stat-label" id="monthLabel">이번 달</div>
+                <div class="stat-value" id="monthPercent">0%</div>
                 <div class="progress-track"><div class="progress-fill" id="monthBar"></div></div>
             </div>
-            <div class="progress-item year">
-                <div class="progress-info"><span id="yearLabel">올해 전체</span> <span id="yearPercent">0.0%</span></div>
+            <div class="stat year">
+                <div class="stat-label" id="yearLabel">올해 전체</div>
+                <div class="stat-value" id="yearPercent">0%</div>
                 <div class="progress-track"><div class="progress-fill" id="yearBar"></div></div>
             </div>
+            <button class="stat missed" id="paceStr" type="button">
+                <div class="stat-label">밀린 읽기</div>
+                <div class="stat-value" id="missedValue">–</div>
+                <div class="stat-foot" id="missedFoot"></div>
+            </button>
         </div>
-        <button class="pace" id="paceStr" type="button"></button>
     </header>
 
     <div class="list-container">
@@ -417,8 +406,11 @@
     </div>
 
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
-    <div class="sheet" id="sheet" role="dialog" aria-label="백업">
-        <h2>기록 백업</h2>
+    <div class="sheet" id="sheet" role="dialog" aria-label="설정">
+        <h2>디자인</h2>
+        <p class="sheet-desc">마음에 드는 디자인을 누르면 바로 바뀝니다.</p>
+        <div class="skin-grid" id="skinGrid"></div>
+        <h2 class="sec">기록 백업</h2>
         <p class="sheet-desc" id="sheetDesc">읽기 기록은 이 휴대폰의 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 한 달에 한 번쯤 백업해 두시기를 권해 드립니다.</p>
         <button class="sheet-btn" id="exportBtn">📥 백업 파일로 저장<small>JSON 파일을 다운로드 폴더에 저장합니다</small></button>
         <button class="sheet-btn" id="copyBtn">📋 백업 내용 복사<small>메모·카톡 나에게 보내기 등에 붙여넣어 보관합니다</small></button>
@@ -428,7 +420,7 @@
             <textarea id="pasteArea" placeholder="여기에 백업 내용을 붙여넣어 주세요"></textarea>
             <div class="row">
                 <button class="sheet-btn" id="pasteCancelBtn">취소</button>
-                <button class="sheet-btn" id="pasteApplyBtn" style="background:#E3F2FD;color:#1565C0;border-color:#BBDEFB">복원하기</button>
+                <button class="sheet-btn apply" id="pasteApplyBtn">복원하기</button>
             </div>
         </div>
         <button class="sheet-btn close" id="closeSheetBtn">닫기</button>
@@ -475,6 +467,7 @@
     const bibleOrderMap = {};
     bibleOrder.forEach((bk, i) => bibleOrderMap[bk] = i);
 
+    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
     const STORAGE_KEY = 'mcheyne_progress_v3';   // 기존 기록 그대로 이어서 사용
     const BACKUP_KEY = 'mcheyne_last_backup';
     const VIEW_KEY = 'mcheyne_cal_view';
@@ -587,9 +580,20 @@
         updateBackupBadge();
     }
 
+    // [수정] 헤더: 위에 작은 안내, 아래에 큰 날짜
     function renderHeader() {
-        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
-        document.getElementById('currentDayStr').textContent = selectedDate.toLocaleDateString('ko-KR', options);
+        const d = selectedDate;
+        const isToday = isSameDay(d, new Date());
+        const dayEl = document.getElementById('currentDayStr');
+        dayEl.textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
+        if (!isToday) {
+            const tag = document.createElement('span');
+            tag.className = 'not-today';
+            tag.textContent = d < startOfDay(new Date()) ? '지난 날' : '앞 날';
+            dayEl.appendChild(tag);
+        }
+        document.getElementById('hdSub').textContent =
+            `맥체인 성경읽기 · ${d.getFullYear()}년 · 1년 2독`;
     }
 
     function renderList() {
@@ -682,9 +686,10 @@
         document.getElementById('yearLabel').textContent =
             (year === thisYear) ? '올해 전체' : `${year}년`;
 
-        document.getElementById('monthPercent').textContent = pctMonth + '%';
+        const fmt = v => (v >= 10 ? Math.floor(v) : Number(v).toFixed(1)) + '%';
+        document.getElementById('monthPercent').textContent = fmt(pctMonth);
         document.getElementById('monthBar').style.width = pctMonth + '%';
-        document.getElementById('yearPercent').textContent = pctYear + '%';
+        document.getElementById('yearPercent').textContent = fmt(pctYear);
         document.getElementById('yearBar').style.width = pctYear + '%';
 
         updatePace();
@@ -714,25 +719,26 @@
     }
 
     function updatePace() {
-        const paceEl = document.getElementById('paceStr');
+        const tile = document.getElementById('paceStr');
+        const val = document.getElementById('missedValue');
+        const foot = document.getElementById('missedFoot');
         missedCache = getMissed();
         const total = missedCache.reduce((s, m) => s + m.missing.length, 0);
         if (Object.keys(progress).length === 0) {
-            paceEl.className = 'pace';
-            paceEl.disabled = true;
-            paceEl.innerHTML = '첫 말씀을 체크하시면 진도가 표시됩니다';
+            tile.className = 'stat missed';
+            val.textContent = '–';
+            foot.textContent = '체크 전';
         } else if (total > 0) {
-            paceEl.className = 'pace has-missed';
-            paceEl.disabled = false;
-            paceEl.innerHTML = `<b>밀린 읽기 ${total}개</b> · ${missedCache.length}일 ›`;
+            tile.className = 'stat missed has-missed';
+            val.textContent = `${total}개`;
+            foot.textContent = `${missedCache.length}일 · 보기 ›`;
         } else {
-            paceEl.className = 'pace ok';
-            paceEl.disabled = true;
-            paceEl.innerHTML = '<b>밀린 읽기 없음 ✓</b>';
+            tile.className = 'stat missed ok';
+            val.textContent = '없음 ✓';
+            foot.textContent = '진도 완료';
         }
     }
 
-    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
     function dateLabel(d) { return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`; }
 
     function openMissed() {
@@ -781,6 +787,10 @@
             el.textContent = d;
             grid.appendChild(el);
         });
+
+        const box = document.querySelector('.container');
+        box.classList.toggle('cal-month', calView === 'month');
+        box.classList.toggle('cal-week', calView !== 'month');
 
         const todayKey = formatDateKey(new Date());
         const selectedKey = formatDateKey(selectedDate);
@@ -958,6 +968,38 @@
         document.getElementById('sheetBackdrop').classList.remove('open');
     }
 
+    // ───────── 디자인(스킨) ─────────
+    const SKINS = [
+        { id: 'classic', name: '클래식', hd: '#1565C0', bg: '#F0F4F8', acc: '#FFE082', chk: '#26A69A' },
+        { id: 'dawn',    name: '새벽',   hd: '#0E1A30', bg: '#111A2B', acc: '#FCD34D', chk: '#34D399' },
+        { id: 'forest',  name: '숲',     hd: '#1E4D3C', bg: '#ECF1EC', acc: '#F3D57A', chk: '#2E7D5B' },
+        { id: 'minimal', name: '미니멀', hd: '#FFFFFF', bg: '#F2F2F3', acc: '#DC2626', chk: '#2563EB' },
+        { id: 'sunset',  name: '노을',   hd: '#B9502B', bg: '#F8EFE9', acc: '#FFE3B3', chk: '#9C5B3B' }
+    ];
+    function currentSkin() { return storageGet('mcheyne_skin') || 'classic'; }
+    function applySkin(id) {
+        const skin = SKINS.find(s => s.id === id) || SKINS[0];
+        if (skin.id === 'classic') document.documentElement.removeAttribute('data-skin');
+        else document.documentElement.setAttribute('data-skin', skin.id);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', skin.hd);
+        storageSet('mcheyne_skin', skin.id);
+        renderSkinGrid();
+    }
+    function renderSkinGrid() {
+        const cur = currentSkin();
+        document.getElementById('skinGrid').innerHTML = SKINS.map(s => `
+            <button class="skin-opt ${s.id === cur ? 'on' : ''}" type="button" data-skin="${s.id}" aria-label="${s.name} 디자인">
+                <span class="skin-swatch" style="background:${s.bg}">
+                    <i style="background:${s.hd};${s.id === 'minimal' ? 'border-bottom:1px solid #E4E4E7' : ''}"></i>
+                    <em style="background:${s.acc}"></em>
+                    <b style="background:${s.chk}"></b>
+                </span>
+                <span class="skin-name">${s.name}</span>
+            </button>`).join('');
+        document.querySelectorAll('.skin-opt').forEach(b => b.onclick = () => applySkin(b.dataset.skin));
+    }
+
     let toastTimer;
     function showToast(msg) {
         const t = document.getElementById('toast');
@@ -1001,6 +1043,7 @@
     };
     document.getElementById('importFile').addEventListener('change', importFromFile);
 
+    applySkin(currentSkin());
     renderAll();
 
     // [추가] 오프라인 작동용 서비스 워커 (GitHub Pages 등 https 주소에서만)
