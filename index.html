@@ -2,96 +2,112 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- [수정] 손가락 확대 허용 (user-scalable=no 제거), 노치 화면 대응 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- [추가] 주소창·상태바를 앱 색으로 -->
+    <meta name="theme-color" content="#1565C0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="맥체인 2독">
     <title>맥체인 2독</title>
-    
+    <meta name="claude:search" content="맥체인 성경읽기표로 1년에 성경을 두 번 읽는 휴대폰용 체크리스트입니다. 날마다 8개 본문을 눌러 체크하고, 주간·월간 달력에서 완독한 날과 일부 읽은 날을 색으로 확인합니다. 파란 헤더에 이번 달·올해 진행률과 밀린 읽기 수가 표시되며, 기록을 백업하고 복원할 수 있습니다.">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzE1NjVDMCIvPjxyZWN0IHg9IjExMCIgeT0iMTEwIiB3aWR0aD0iMjkyIiBoZWlnaHQ9IjI5MiIgcng9IjEwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjM2IiB5PSIxMTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxODAiIGZpbGw9IiNGRkIzMDAiLz48L3N2Zz4=">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzE1NjVDMCIvPjxyZWN0IHg9IjExMCIgeT0iMTEwIiB3aWR0aD0iMjkyIiBoZWlnaHQ9IjI5MiIgcng9IjEwIiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMjM2IiB5PSIxMTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxODAiIGZpbGw9IiNGRkIzMDAiLz48L3N2Zz4=">
-    
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <!-- [추가] 설치형 웹앱(PWA) 설정 -->
+    <link rel="manifest" href="manifest.json">
+
     <style>
         :root {
             --primary-color: #1565C0;
+            --primary-dark: #0D47A1;
             --bg-color: #F0F4F8;
             --card-bg: #ffffff;
             --text-color: #333;
             --border-color: #E0E0E0;
-            --month-color: #FFB300;
-            --year-color: #00E5FF;
-            --checked-theme: #26A69A; 
+            /* [수정] 파란 배경 위 글자 대비 강화 */
+            --month-color: #FFE082;
+            --year-color: #A7FFFF;
+            --checked-theme: #26A69A;
             --checked-bg: #E0F2F1;
+            --partial-color: #FFA000;
             --track-color: rgba(255, 255, 255, 0.25);
+            --sun-color: #E53935;
+            --sat-color: #1E88E5;
         }
 
-        * { box-sizing: border-box; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0; padding: 0;
-            
-            /* 갤럭시 노트 20 및 최신 폰 화면 대응 */
             height: 100vh;
-            height: 100dvh; 
-            
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            overflow: hidden; 
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            /* [추가] 두 번 탭 확대는 막고, 두 손가락 확대는 허용 */
+            touch-action: manipulation;
         }
 
         .container {
-            width: 95%; 
-            max-width: 450px; 
-            
-            /* 화면 꽉 채우되 위아래 여백 살짝 (96%) */
-            height: 96dvh; 
-            
+            width: 95%;
+            max-width: 450px;
+            height: 96vh;
+            height: 96dvh;
             background: var(--card-bg);
-            display: flex; 
-            flex-direction: column; 
-            
-            /* 카드 디자인 */
+            display: flex;
+            flex-direction: column;
             border-radius: 24px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-            overflow: hidden; 
+            overflow: hidden;
             position: relative;
         }
 
-        /* [1. 상단 헤더] 높이 축소 (공간 확보) */
+        /* ───────── 1. 상단 헤더 ───────── */
         header {
             background: var(--primary-color);
             color: white;
-            /* 높이를 줄여서 리스트 공간을 더 확보 */
-            padding: 20px 20px 10px 20px;
-            
+            padding: 16px 20px 12px 20px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
-            
-            flex-shrink: 0; 
-            /* 최소 높이 설정 */
-            min-height: 130px;
+            flex-shrink: 0;
+            position: relative;
             z-index: 10;
         }
+
+        .menu-btn {
+            position: absolute; top: 10px; right: 10px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.12); border: none; color: #fff;
+            font-size: 1.3rem; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .menu-btn:active { background: rgba(255,255,255,0.3); }
+        .menu-btn .alert-dot {
+            position: absolute; top: 7px; right: 7px; width: 8px; height: 8px;
+            border-radius: 50%; background: #FF5252; border: 1.5px solid var(--primary-color);
+            display: none;
+        }
+        .menu-btn.needs-backup .alert-dot { display: block; }
 
         .goal-badge {
             background: rgba(255,255,255,0.2);
             padding: 3px 12px; border-radius: 20px;
             font-size: 0.75rem; font-weight: 500; margin-bottom: 4px;
         }
-
         h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 2px; }
         .current-date { font-size: 0.85rem; opacity: 0.95; margin-bottom: 8px; }
 
-        /* 진행률 바 */
-        .progress-section {
-            display: flex; gap: 20px; width: 100%; max-width: 300px; padding: 0 5px;
-        }
-        .progress-item { flex: 1; text-align: center; }
+        .progress-section { display: flex; gap: 20px; width: 100%; max-width: 300px; padding: 0 5px; }
+        .progress-item { flex: 1; }
         .progress-info {
-            display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; font-weight: 600;
+            display: flex; justify-content: space-between;
+            font-size: 0.75rem; margin-bottom: 3px; font-weight: 700;
         }
         .progress-item.month .progress-info { color: var(--month-color); }
         .progress-item.year .progress-info { color: var(--year-color); }
@@ -100,56 +116,78 @@
         #monthBar { background: var(--month-color); }
         #yearBar { background: var(--year-color); }
 
-        /* [2. 리스트 영역] 핵심 수정: 잘림 해결 및 간격 확보 */
+        /* [추가] 진도 대비 표시 */
+        .pace {
+            margin-top: 9px; font-size: 0.78rem; font-weight: 600;
+            background: rgba(0,0,0,0.15); padding: 4px 12px; border-radius: 12px;
+            text-align: center;
+        }
+        .pace b { color: #FFE082; }
+        .pace.ok b { color: #B9F6CA; }
+
+        /* ───────── 2. 리스트 영역 ───────── */
         .list-container {
-            flex: 1; /* 남은 공간 모두 차지 */
-            
-            /* 스크롤은 가능하게 하되 평소엔 안 생기도록 */
-            overflow-y: auto; 
-            
-            /* [중요] 위아래 패딩을 넉넉히 주어 헤더/달력과 리스트를 띄움 */
-            padding: 30px 20px;
-            
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 16px 20px;
             background: #fff;
             display: flex;
             flex-direction: column;
-            
-            /* 내용물이 중앙에 오도록 하되, 공간이 부족하면 위부터 채움 */
-            justify-content: center; 
+            /* [버그수정] center → safe center : 공간이 부족하면 위부터 채워 잘리지 않음 */
+            justify-content: center;
+            justify-content: safe center;
         }
+        .list-inner { width: 100%; }
+
+        .list-head {
+            display: flex; justify-content: space-between; align-items: baseline;
+            margin: 0 2px 10px 2px;
+        }
+        .list-title { font-size: 0.95rem; font-weight: 700; color: #333; }
+        .day-count { font-size: 0.85rem; font-weight: 700; color: #888; transition: color 0.2s; }
+        .day-count.done { color: var(--checked-theme); }
 
         .chapter-list {
             list-style: none; padding: 0; margin: 0;
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            /* [수정] 성경 체크란 간격 약간 축소 (오밀조밀하게) */
-            gap: 12px; 
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
             width: 100%;
         }
 
         .chapter-item {
             display: flex; align-items: center;
-            padding: 0 10px; 
+            padding: 0 10px;
             border: 1px solid var(--border-color);
             border-radius: 12px; cursor: pointer;
-            transition: all 0.1s ease; background: #fff;
-            /* 높이 54px */
-            height: 54px; 
+            transition: transform 0.1s ease, background 0.1s ease; background: #fff;
+            height: 58px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            min-width: 0;
+            user-select: none; -webkit-user-select: none;
         }
         .chapter-item:active { transform: scale(0.97); background: #f8f9fa; }
 
         .checkbox {
             width: 22px; height: 22px;
             border: 2px solid #ccc; border-radius: 50%;
-            margin-right: 10px; flex-shrink: 0;
+            margin-right: 9px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
         }
 
-        .chapter-text {
-            font-size: 0.9rem; font-weight: 600;
-            color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        /* [수정] 책 이름(위, 작게) + 장(아래, 크게) 두 줄 구성 → 긴 이름 잘림 해결 */
+        .chapter-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+        .chapter-book {
+            font-size: 0.74rem; font-weight: 600; color: #888;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+        .chapter-ch {
+            font-size: 1rem; font-weight: 700; color: #333; letter-spacing: -0.3px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .chapter-ch.long { font-size: 0.86rem; }
+        .chapter-ch.xlong { font-size: 0.78rem; letter-spacing: -0.5px; }
 
         .chapter-item.checked {
             background-color: var(--checked-bg); border-color: var(--checked-theme);
@@ -157,53 +195,136 @@
         }
         .chapter-item.checked .checkbox { background: var(--checked-theme); border-color: var(--checked-theme); }
         .chapter-item.checked .checkbox::after { content: '✔'; color: white; font-size: 13px; }
-        .chapter-item.checked .chapter-text { color: var(--checked-theme); text-decoration: line-through; opacity: 0.9; }
+        .chapter-item.checked .chapter-book { color: var(--checked-theme); opacity: 0.8; }
+        .chapter-item.checked .chapter-ch { color: var(--checked-theme); text-decoration: line-through; opacity: 0.9; }
 
-        /* [3. 달력] 하단 여백 및 비율 */
+        /* [추가] 완독 표시 */
+        .done-banner {
+            margin-top: 12px; text-align: center; font-size: 0.88rem; font-weight: 700;
+            color: var(--checked-theme); background: var(--checked-bg);
+            border-radius: 12px; padding: 9px; display: none;
+        }
+        .done-banner.show { display: block; animation: pop 0.35s ease; }
+        @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* ───────── 3. 달력 ───────── */
         .calendar-section {
-            /* 위쪽 패딩을 없애고, 리스트 컨테이너의 패딩으로 간격 조절 */
-            padding: 0 20px 25px 20px; 
-            
-            border-top: 1px solid #f8f8f8; /* 아주 연한 선 */
-            background: #fff; 
-            
-            flex-shrink: 0; 
-            /* 달력 최소 높이 확보 */
-            min-height: 270px;
-            
+            padding: 0 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fff;
+            flex-shrink: 0;
             display: flex;
             flex-direction: column;
         }
 
         .cal-nav {
-            display: flex; justify-content: space-between; align-items: center; 
-            margin-bottom: 10px; flex-shrink: 0;
-            padding-top: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0 6px 0; flex-shrink: 0;
         }
-        .cal-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 10px; color: #666;}
-        .cal-title { font-weight: bold; font-size: 1.05rem; color: #333; }
+        .cal-nav-left { display: flex; align-items: center; }
+        .cal-nav-right { display: flex; align-items: center; gap: 6px; }
+        .cal-btn {
+            background: none; border: none; font-size: 1.1rem; cursor: pointer;
+            width: 36px; height: 36px; color: #666; border-radius: 50%;
+        }
+        .cal-btn:active { background: #eee; }
+        .cal-title { font-weight: bold; font-size: 1.02rem; color: #333; min-width: 92px; text-align: center; }
+        .pill-btn {
+            border: 1px solid var(--border-color); background: #fff; color: #555;
+            font-size: 0.78rem; font-weight: 600; padding: 6px 11px; border-radius: 16px; cursor: pointer;
+            font-family: inherit;
+        }
+        .pill-btn:active { background: #f0f0f0; }
+        .pill-btn.today-btn { color: var(--primary-color); border-color: #BBDEFB; }
 
         .calendar-grid {
-            display: grid; grid-template-columns: repeat(7, 1fr); 
+            display: grid; grid-template-columns: repeat(7, 1fr);
             gap: 3px; text-align: center;
-            flex-grow: 1; 
-            grid-template-rows: repeat(7, 1fr); 
         }
-        
-        .cal-day-header { font-size: 0.75rem; color: #888; font-weight: 600; display: flex; align-items: center; justify-content: center;}
-        
-        .cal-day {
+        .cal-day-header {
+            font-size: 0.72rem; color: #888; font-weight: 600; height: 22px;
             display: flex; align-items: center; justify-content: center;
-            border-radius: 8px; font-size: 0.85rem; cursor: pointer; 
-            transition: all 0.2s; color: #444; width: 100%; height: 100%;
         }
-        
-        .cal-day:hover { background: #e0e0e0; }
-        .cal-day.today { border: 2px solid var(--primary-color); color: var(--primary-color); font-weight: 800; }
-        .cal-day.selected { background: var(--primary-color); color: white; font-weight: bold; border: none; transform: scale(1.05); }
-        .cal-day.empty { pointer-events: none; } 
+        .cal-day-header.sun { color: var(--sun-color); }
+        .cal-day-header.sat { color: var(--sat-color); }
 
-        /* 스크롤바 숨기기 (깔끔한 디자인을 위해) */
+        .cal-day {
+            position: relative;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 10px; font-size: 0.86rem; cursor: pointer;
+            color: #444; height: 36px; border: 2px solid transparent;
+            transition: background 0.15s;
+        }
+        .cal-day.sun { color: var(--sun-color); }
+        .cal-day.sat { color: var(--sat-color); }
+        .cal-day.other-month { opacity: 0.35; }
+        .cal-day.empty { pointer-events: none; }
+
+        /* [추가] 날짜별 읽기 상태: 완독 = 초록 칸, 일부 = 주황 점 */
+        .cal-day.full { background: var(--checked-bg); color: var(--checked-theme); font-weight: 700; }
+        .cal-day .dot {
+            position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+            width: 5px; height: 5px; border-radius: 50%; background: var(--partial-color);
+        }
+        .cal-day.full .dot { display: none; }
+
+        .cal-day.today { border-color: var(--primary-color); font-weight: 800; }
+        .cal-day.selected { background: var(--primary-color); color: white; font-weight: bold; border-color: var(--primary-color); }
+        .cal-day.selected .dot { background: #fff; }
+        .cal-day.selected.full::after {
+            content: '✔'; position: absolute; top: 1px; right: 3px; font-size: 9px; color: #B9F6CA;
+        }
+
+        .cal-legend {
+            display: flex; justify-content: center; gap: 14px; margin-top: 8px;
+            font-size: 0.7rem; color: #999;
+        }
+        .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+        .lg-full { width: 10px; height: 10px; border-radius: 3px; background: var(--checked-bg); border: 1px solid var(--checked-theme); }
+        .lg-part { width: 6px; height: 6px; border-radius: 50%; background: var(--partial-color); }
+
+        /* ───────── 4. 메뉴(백업) 시트 ───────── */
+        .sheet-backdrop {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.35);
+            opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+        }
+        .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+        .sheet {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            background: #fff; border-radius: 20px 20px 0 0;
+            padding: 18px 20px calc(20px + env(safe-area-inset-bottom)) 20px;
+            transform: translateY(105%); transition: transform 0.25s ease; z-index: 51;
+        }
+        .sheet.open { transform: translateY(0); }
+        .sheet h2 { margin: 0 0 4px 0; font-size: 1.05rem; }
+        .sheet .sheet-desc { font-size: 0.8rem; color: #777; margin: 0 0 14px 0; line-height: 1.5; }
+        .sheet-btn {
+            display: block; width: 100%; text-align: left;
+            padding: 13px 14px; margin-bottom: 8px; border-radius: 12px;
+            border: 1px solid var(--border-color); background: #fafafa;
+            font-size: 0.92rem; font-weight: 600; color: #333; cursor: pointer; font-family: inherit;
+        }
+        .sheet-btn small { display: block; font-weight: 400; color: #888; font-size: 0.75rem; margin-top: 2px; }
+        .sheet-btn:active { background: #f0f0f0; }
+        .sheet-btn.close { text-align: center; background: #fff; color: #666; margin-bottom: 0; }
+        #importFile { display: none; }
+        .paste-box { display: none; margin-bottom: 8px; }
+        .paste-box.open { display: block; }
+        .paste-box textarea {
+            width: 100%; height: 90px; border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 8px; font-size: 16px; font-family: monospace; resize: none;
+        }
+        .paste-box .row { display: flex; gap: 8px; margin-top: 6px; }
+        .paste-box .row button { flex: 1; text-align: center; margin: 0; }
+
+        .toast {
+            position: absolute; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+            background: rgba(33,33,33,0.92); color: #fff; font-size: 0.85rem;
+            padding: 10px 16px; border-radius: 20px; white-space: nowrap;
+            opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 60;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
         ::-webkit-scrollbar { width: 0px; background: transparent; }
     </style>
 </head>
@@ -211,39 +332,79 @@
 
 <div class="container">
     <header>
-        <div class="goal-badge">1년 2독 (매일 8장)</div>
-        <h1 id="headerDate"></h1>
+        <button class="menu-btn" id="menuBtn" aria-label="백업 메뉴">⋯<span class="alert-dot"></span></button>
+        <div class="goal-badge">1년 2독 · 매일 8항목</div>
+        <h1>맥체인 성경읽기</h1>
         <div class="current-date" id="currentDayStr"></div>
-        
+
         <div class="progress-section">
             <div class="progress-item month">
-                <div class="progress-info"><span>이번 달</span> <span id="monthPercent">0.0%</span></div>
+                <div class="progress-info"><span id="monthLabel">이번 달</span> <span id="monthPercent">0.0%</span></div>
                 <div class="progress-track"><div class="progress-fill" id="monthBar"></div></div>
             </div>
             <div class="progress-item year">
-                <div class="progress-info"><span>올해 전체</span> <span id="yearPercent">0.0%</span></div>
+                <div class="progress-info"><span id="yearLabel">올해 전체</span> <span id="yearPercent">0.0%</span></div>
                 <div class="progress-track"><div class="progress-fill" id="yearBar"></div></div>
             </div>
         </div>
+        <div class="pace" id="paceStr"></div>
     </header>
 
     <div class="list-container">
-        <ul class="chapter-list" id="chapterList"></ul>
+        <div class="list-inner">
+            <div class="list-head">
+                <span class="list-title" id="listTitle">오늘의 말씀</span>
+                <span class="day-count" id="dayCount">0 / 8</span>
+            </div>
+            <ul class="chapter-list" id="chapterList"></ul>
+            <div class="done-banner" id="doneBanner">말씀을 모두 읽으셨습니다 ✓</div>
+        </div>
     </div>
 
     <div class="calendar-section">
         <div class="cal-nav">
-            <button class="cal-btn" onclick="changeMonth(-1)">&#10094;</button>
-            <span class="cal-title" id="calTitle"></span>
-            <button class="cal-btn" onclick="changeMonth(1)">&#10095;</button>
+            <div class="cal-nav-left">
+                <button class="cal-btn" id="prevBtn" aria-label="이전">&#10094;</button>
+                <span class="cal-title" id="calTitle"></span>
+                <button class="cal-btn" id="nextBtn" aria-label="다음">&#10095;</button>
+            </div>
+            <div class="cal-nav-right">
+                <button class="pill-btn today-btn" id="todayBtn">오늘</button>
+                <button class="pill-btn" id="viewBtn">월간 ▾</button>
+            </div>
         </div>
         <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+            <span><i class="lg-full"></i>완독</span>
+            <span><i class="lg-part"></i>일부 읽음</span>
+        </div>
     </div>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-label="백업">
+        <h2>기록 백업</h2>
+        <p class="sheet-desc" id="sheetDesc">읽기 기록은 이 휴대폰의 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 한 달에 한 번쯤 백업해 두시기를 권해 드립니다.</p>
+        <button class="sheet-btn" id="exportBtn">📥 백업 파일로 저장<small>JSON 파일을 다운로드 폴더에 저장합니다</small></button>
+        <button class="sheet-btn" id="copyBtn">📋 백업 내용 복사<small>메모·카톡 나에게 보내기 등에 붙여넣어 보관합니다</small></button>
+        <button class="sheet-btn" id="importBtn">📤 백업 가져오기<small>파일을 고르면 지금 기록과 합쳐집니다 (기존 기록은 지워지지 않음)</small></button>
+        <button class="sheet-btn" id="pasteBtn">📝 복사한 백업 붙여넣기<small>복사해 둔 백업 내용을 붙여넣어 복원합니다</small></button>
+        <div class="paste-box" id="pasteBox">
+            <textarea id="pasteArea" placeholder="여기에 백업 내용을 붙여넣어 주세요"></textarea>
+            <div class="row">
+                <button class="sheet-btn" id="pasteCancelBtn">취소</button>
+                <button class="sheet-btn" id="pasteApplyBtn" style="background:#E3F2FD;color:#1565C0;border-color:#BBDEFB">복원하기</button>
+            </div>
+        </div>
+        <button class="sheet-btn close" id="closeSheetBtn">닫기</button>
+        <input type="file" id="importFile" accept="application/json,.json,text/plain">
+    </div>
+
+    <div class="toast" id="toast"></div>
 </div>
 
 <script>
-    // 데이터 및 로직 동일
-    const COMPRESSED_DATA = "Gn 1,Ezr 1,Mt 1,Ac 1|Gn 2,Ezr 2,Mt 2,Ac 2|Gn 3,Ezr 3,Mt 3,Ac 3|Gn 4,Ezr 4,Mt 4,Ac 4|Gn 5,Ezr 5,Mt 5,Ac 5|Gn 6,Ezr 6,Mt 6,Ac 6|Gn 7,Ezr 7,Mt 7,Ac 7|Gn 8,Ezr 8,Mt 8,Ac 8|Gn 9-10,Ezr 9,Mt 9,Ac 9|Gn 11,Ezr 10,Mt 10,Ac 10|Gn 12,Neh 1,Mt 11,Ac 11|Gn 13,Neh 2,Mt 12,Ac 12|Gn 14,Neh 3,Mt 13,Ac 13|Gn 15,Neh 4,Mt 14,Ac 14|Gn 16,Neh 5,Mt 15,Ac 15|Gn 17,Neh 6,Mt 16,Ac 16|Gn 18,Neh 7,Mt 17,Ac 17|Gn 19,Neh 8,Mt 18,Ac 18|Gn 20,Neh 9,Mt 19,Ac 19|Gn 21,Neh 10,Mt 20,Ac 20|Gn 22,Neh 11,Mt 21,Ac 21|Gn 23,Neh 12,Mt 22,Ac 22|Gn 24,Neh 13,Mt 23,Ac 23|Gn 25,Est 1,Mt 24,Ac 24|Gn 26,Est 2,Mt 25,Ac 25|Gn 27,Est 3,Mt 26,Ac 26|Gn 28,Est 4,Mt 27,Ac 27|Gn 29,Est 5,Mt 28,Ac 28|Gn 30,Est 6,Mk 1,Rm 1|Gn 31,Est 7,Mk 2,Rm 2|Gn 32,Est 8,Mk 3,Rm 3|Gn 33,Est 9-10,Mk 4,Rm 4|Gn 34,Jb 1,Mk 5,Rm 5|Gn 35-36,Jb 2,Mk 6,Rm 6|Gn 37,Jb 3,Mk 7,Rm 7|Gn 38,Jb 4,Mk 8,Rm 8|Gn 39,Jb 5,Mk 9,Rm 9|Gn 40,Jb 6,Mk 10,Rm 10|Gn 41,Jb 7,Mk 11,Rm 11|Gn 42,Jb 8,Mk 12,Rm 12|Gn 43,Jb 9,Mk 13,Rm 13|Gn 44,Jb 10,Mk 14,Rm 14|Gn 45,Jb 11,Mk 15,Rm 15|Gn 46,Jb 12,Mk 16,Rm 16|Gn 47,Jb 13,Lk 1:1-38,1Co 1|Gn 48,Jb 14,Lk 1:39-80,1Co 2|Gn 49,Jb 15,Lk 2,1Co 3|Gn 50,Jb 16-17,Lk 3,1Co 4|Ex 1,Jb 18,Lk 4,1Co 5|Ex 2,Jb 19,Lk 5,1Co 6|Ex 3,Jb 20,Lk 6,1Co 7|Ex 4,Jb 21,Lk 7,1Co 8|Ex 5,Jb 22,Lk 8,1Co 9|Ex 6,Jb 23,Lk 9,1Co 10|Ex 7,Jb 24,Lk 10,1Co 11|Ex 8,Jb 25-26,Lk 11,1Co 12|Ex 9,Jb 27,Lk 12,1Co 13|Ex 10,Jb 28,Lk 13,1Co 14|Ex 11:1-12:20,Jb 29,Lk 14,1Co 15|Ex 12:21-51,Jb 30,Lk 15,1Co 16|Ex 13,Jb 31,Lk 16,2Co 1|Ex 14,Jb 32,Lk 17,2Co 2|Ex 15,Jb 33,Lk 18,2Co 3|Ex 16,Jb 34,Lk 19,2Co 4|Ex 17,Jb 35,Lk 20,2Co 5|Ex 18,Jb 36,Lk 21,2Co 6|Ex 19,Jb 37,Lk 22,2Co 7|Ex 20,Jb 38,Lk 23,2Co 8|Ex 21,Jb 39,Lk 24,2Co 9|Ex 22,Jb 40,Jn 1,2Co 10|Ex 23,Jb 41,Jn 2,2Co 11|Ex 24,Jb 42,Jn 3,2Co 12|Ex 25,Pr 1,Jn 4,2Co 13|Ex 26,Pr 2,Jn 5,Ga 1|Ex 27,Pr 3,Jn 6,Ga 2|Ex 28,Pr 4,Jn 7,Ga 3|Ex 29,Pr 5,Jn 8,Ga 4|Ex 30,Pr 6,Jn 9,Ga 5|Ex 31,Pr 7,Jn 10,Ga 6|Ex 32,Pr 8,Jn 11,Ep 1|Ex 33,Pr 9,Jn 12,Ep 2|Ex 34,Pr 10,Jn 13,Ep 3|Ex 35,Pr 11,Jn 14,Ep 4|Ex 36,Pr 12,Jn 15,Ep 5|Ex 37,Pr 13,Jn 16,Ep 6|Ex 38,Pr 14,Jn 17,Ph 1|Ex 39,Pr 15,Jn 18,Ph 2|Ex 40,Pr 16,Jn 19,Ph 3|Lv 1,Pr 17,Jn 20,Ph 4|Lv 2-3,Pr 18,Jn 21,Cl 1|Lv 4,Pr 19,Ps 1-2,Cl 2|Lv 5,Pr 20,Ps 3-4,Cl 3|Lv 6,Pr 21,Ps 5-6,Cl 4|Lv 7,Pr 22,Ps 7-8,1Th 1|Lv 8,Pr 23,Ps 9,1Th 2|Lv 9,Pr 24,Ps 10,1Th 3|Lv 10,Pr 25,Ps 11-12,1Th 4|Lv 11-12,Pr 26,Ps 13-14,1Th 5|Lv 13,Pr 27,Ps 15-16,2Th 1|Lv 14,Pr 28,Ps 17,2Th 2|Lv 15,Pr 29,Ps 18,2Th 3|Lv 16,Pr 30,Ps 19,1Ti 1|Lv 17,Pr 31,Ps 20-21,1Ti 2|Lv 18,Ec 1,Ps 22,1Ti 3|Lv 19,Ec 2,Ps 23-24,1Ti 4|Lv 20,Ec 3,Ps 25,1Ti 5|Lv 21,Ec 4,Ps 26-27,1Ti 6|Lv 22,Ec 5,Ps 28-29,2Ti 1|Lv 23,Ec 6,Ps 30,2Ti 2|Lv 24,Ec 7,Ps 31,2Ti 3|Lv 25,Ec 8,Ps 32,2Ti 4|Lv 26,Ec 9,Ps 33,Tit 1|Lv 27,Ec 10,Ps 34,Tit 2|Nu 1,Ec 11,Ps 35,Tit 3|Nu 2,Ec 12,Ps 36,Phm 1|Nu 3,So 1,Ps 37,Heb 1|Nu 4,So 2,Ps 38,Heb 2|Nu 5,So 3,Ps 39,Heb 3|Nu 6,So 4,Ps 40-41,Heb 4|Nu 7,So 5,Ps 42-43,Heb 5|Nu 8,So 6,Ps 44,Heb 6|Nu 9,So 7,Ps 45,Heb 7|Nu 10,So 8,Ps 46-47,Heb 8|Nu 11,Is 1,Ps 48,Heb 9|Nu 12-13,Is 2,Ps 49,Heb 10|Nu 14,Is 3-4,Ps 50,Heb 11|Nu 15,Is 5,Ps 51,Heb 12|Nu 16,Is 6,Ps 52-54,Heb 13|Nu 17-18,Is 7,Ps 55,Ja 1|Nu 19,Is 8:1-9:7,Ps 56-57,Ja 2|Nu 20,Is 9:8-10:4,Ps 58-59,Ja 3|Nu 21,Is 10:5-34,Ps 60-61,Ja 4|Nu 22,Is 11-12,Ps 62-63,Ja 5|Nu 23,Is 13,Ps 64-65,1Pe 1|Nu 24,Is 14,Ps 66-67,1Pe 2|Nu 25,Is 15,Ps 68,1Pe 3|Nu 26,Is 16,Ps 69,1Pe 4|Nu 27,Is 17-18,Ps 70-71,1Pe 5|Nu 28,Is 19-20,Ps 72,2Pe 1|Nu 29,Is 21,Ps 73,2Pe 2|Nu 30,Is 22,Ps 74,2Pe 3|Nu 31,Is 23,Ps 75-76,1Jn 1|Nu 32,Is 24,Ps 77,1Jn 2|Nu 33,Is 25,Ps 78:1-39,1Jn 3|Nu 34,Is 26,Ps 78:40-72,1Jn 4|Nu 35,Is 27,Ps 79,1Jn 5|Nu 36,Is 28,Ps 80,2Jn 1|Dt 1,Is 29,Ps 81-82,3Jn 1|Dt 2,Is 30,Ps 83-84,Ju 1|Dt 3,Is 31,Ps 85,Re 1|Dt 4,Is 32,Ps 86-87,Re 2|Dt 5,Is 33,Ps 88,Re 3|Dt 6,Is 34,Ps 89,Re 4|Dt 7,Is 35,Ps 90,Re 5|Dt 8,Is 36,Ps 91,Re 6|Dt 9,Is 37,Ps 92-93,Re 7|Dt 10,Is 38,Ps 94,Re 8|Dt 11,Is 39,Ps 95-96,Re 9|Dt 12,Is 40,Ps 97-98,Re 10|Dt 13-14,Is 41,Ps 99-101,Re 11|Dt 15,Is 42,Ps 102,Re 12|Dt 16,Is 43,Ps 103,Re 13|Dt 17,Is 44,Ps 104,Re 14|Dt 18,Is 45,Ps 105,Re 15|Dt 19,Is 46,Ps 106,Re 16|Dt 20,Is 47,Ps 107,Re 17|Dt 21,Is 48,Ps 108-109,Re 18|Dt 22,Is 49,Ps 110-111,Re 19|Dt 23,Is 50,Ps 112-113,Re 20|Dt 24,Is 51,Ps 114-115,Re 21|Dt 25,Is 52,Ps 116,Re 22|Dt 26,Is 53,Ps 117-118,Mt 1|Dt 27:1-28:19,Is 54,Ps 119:1-24,Mt 2|Dt 28:20-68,Is 55,Ps 119:25-48,Mt 3|Dt 29,Is 56,Ps 119:49-72,Mt 4|Dt 30,Is 57,Ps 119:73-96,Mt 5|Dt 31,Is 58,Ps 119:97-120,Mt 6|Dt 32,Is 59,Ps 119:121-144,Mt 7|Dt 33-34,Is 60,Ps 119:145-176,Mt 8|Jos 1,Is 61,Ps 120-122,Mt 9|Jos 2,Is 62,Ps 123-125,Mt 10|Jos 3,Is 63,Ps 126-128,Mt 11|Jos 4,Is 64,Ps 129-131,Mt 12|Jos 5:1-6:5,Is 65,Ps 132-134,Mt 13|Jos 6:6-27,Is 66,Ps 135-136,Mt 14|Jos 7,Je 1,Ps 137-138,Mt 15|Jos 8,Je 2,Ps 139,Mt 16|Jos 9,Je 3,Ps 140-141,Mt 17|Jos 10,Je 4,Ps 142-143,Mt 18|Jos 11,Je 5,Ps 144-145,Mt 19|Jos 12-13,Je 6,Ps 146-147,Mt 20|Jos 14-15,Je 7,Ps 148-150,Mt 21|Jos 16-17,Je 8,Ac 1,Mt 22|Jos 18-19,Je 9,Ac 2,Mt 23|Jos 20-21,Je 10,Ac 3,Mt 24|Jos 22,Je 11,Ac 4,Mt 25|Jos 23,Je 12,Ac 5,Mt 26|Jos 24,Je 13,Ac 6,Mt 27|Jdg 1,Je 14,Ac 7,Mt 28|Jdg 2,Je 15,Ac 8,Mk 1|Jdg 3,Je 16,Ac 9,Mk 2|Jdg 4,Je 17,Ac 10,Mk 3|Jdg 5,Je 18,Ac 11,Mk 4|Jdg 6,Je 19,Ac 12,Mk 5|Jdg 7,Je 20,Ac 13,Mk 6|Jdg 8,Je 21,Ac 14,Mk 7|Jdg 9,Je 22,Ac 15,Mk 8|Jdg 10,Je 23,Ac 16,Mk 9|Jdg 11,Je 24,Ac 17,Mk 10|Jdg 12,Je 25,Ac 18,Mk 11|Jdg 13,Je 26,Ac 19,Mk 12|Jdg 14,Je 27,Ac 20,Mk 13|Jdg 15,Je 28,Ac 21,Mk 14|Jdg 16,Je 29,Ac 22,Mk 15|Jdg 17,Je 30-31,Ac 23,Mk 16|Jdg 18,Je 32,Ac 24,Ps 1-2|Jdg 19,Je 33,Ac 25,Ps 3-4|Jdg 20,Je 34,Ac 26,Ps 5-6|Jdg 21,Je 35,Ac 27,Ps 7-8|Ru 1,Je 36,Ac 28,Ps 9|Ru 2,Je 37,Rm 1,Ps 10|Ru 3-4,Je 38,Rm 2,Ps 11-12|1Sa 1,Je 39,Rm 3,Ps 13-14|1Sa 2,Je 40,Rm 4,Ps 15-16|1Sa 3,Je 41,Rm 5,Ps 17|1Sa 4,Je 42,Rm 6,Ps 18|1Sa 5-6,Je 43,Rm 7,Ps 19|1Sa 7-8,Je 44,Rm 8,Ps 20-21|1Sa 9,Je 45-46,Rm 9,Ps 22|1Sa 10,Je 47,Rm 10,Ps 23-24|1Sa 11,Je 48,Rm 11,Ps 25|1Sa 12,Je 49,Rm 12,Ps 26-27|1Sa 13,Je 50,Rm 13,Ps 28-29|1Sa 14,Je 51,Rm 14,Ps 30|1Sa 15,Je 52,Rm 15,Ps 31|1Sa 16,La 1,Rm 16,Ps 32|1Sa 17,La 2,1Co 1,Ps 33|1Sa 18,La 3,1Co 2,Ps 34|1Sa 19,La 4,1Co 3,Ps 35|1Sa 20,La 5,1Co 4,Ps 36|1Sa 21-22,Ez 1,1Co 5,Ps 37|1Sa 23,Ez 2,1Co 6,Ps 38|1Sa 24,Ez 3,1Co 7,Ps 39|1Sa 25,Ez 4,1Co 8,Ps 40-41|1Sa 26,Ez 5,1Co 9,Ps 42-43|1Sa 27,Ez 6,1Co 10,Ps 44|1Sa 28,Ez 7,1Co 11,Ps 45|1Sa 29-30,Ez 8,1Co 12,Ps 46-47|1Sa 31,Ez 9,1Co 13,Ps 48|2Sa 1,Ez 10,1Co 14,Ps 49|2Sa 2,Ez 11,1Co 15,Ps 50|2Sa 3,Ez 12,1Co 16,Ps 51|2Sa 4-5,Ez 13,2Co 1,Ps 52-54|2Sa 6,Ez 14,2Co 2,Ps 55|2Sa 7,Ez 15,2Co 3,Ps 56-57|2Sa 8-9,Ez 16,2Co 4,Ps 58-59|2Sa 10,Ez 17,2Co 5,Ps 60-61|2Sa 11,Ez 18,2Co 6,Ps 62-63|2Sa 12,Ez 19,2Co 7,Ps 64-65|2Sa 13,Ez 20,2Co 8,Ps 66-67|2Sa 14,Ez 21,2Co 9,Ps 68|2Sa 15,Ez 22,2Co 10,Ps 69|2Sa 16,Ez 23,2Co 11,Ps 70-71|2Sa 17,Ez 24,2Co 12,Ps 72|2Sa 18,Ez 25,2Co 13,Ps 73|2Sa 19,Ez 26,Ga 1,Ps 74|2Sa 20,Ez 27,Ga 2,Ps 75-76|2Sa 21,Ez 28,Ga 3,Ps 77|2Sa 22,Ez 29,Ga 4,Ps 78:1-39|2Sa 23,Ez 30,Ga 5,Ps 78:40-72|2Sa 24,Ez 31,Ga 6,Ps 79|1Ki 1,Ez 32,Ep 1,Ps 80|1Ki 2,Ez 33,Ep 2,Ps 81-82|1Ki 3,Ez 34,Ep 3,Ps 83-84|1Ki 4-5,Ez 35,Ep 4,Ps 85|1Ki 6,Ez 36,Ep 5,Ps 86-87|1Ki 7,Ez 37,Ep 6,Ps 88|1Ki 8,Ez 38,Ph 1,Ps 89|1Ki 9,Ez 39,Ph 2,Ps 90|1Ki 10,Ez 40,Ph 3,Ps 91|1Ki 11,Ez 41,Ph 4,Ps 92-93|1Ki 12,Ez 42,Cl 1,Ps 94|1Ki 13,Ez 43,Cl 2,Ps 95-96|1Ki 14,Ez 44,Cl 3,Ps 97-98|1Ki 15,Ez 45,Cl 4,Ps 99-101|1Ki 16,Ez 46,1Th 1,Ps 102|1Ki 17,Ez 47,1Th 2,Ps 103|1Ki 18,Ez 48,1Th 3,Ps 104|1Ki 19,Da 1,1Th 4,Ps 105|1Ki 20,Da 2,1Th 5,Ps 106|1Ki 21,Da 3,2Th 1,Ps 107|1Ki 22,Da 4,2Th 2,Ps 108-109|2Ki 1,Da 5,2Th 3,Ps 110-111|2Ki 2,Da 6,1Ti 1,Ps 112-113|2Ki 3,Da 7,1Ti 2,Ps 114-115|2Ki 4,Da 8,1Ti 3,Ps 116|2Ki 5,Da 9,1Ti 4,Ps 117-118|2Ki 6,Da 10,1Ti 5,Ps 119:1-24|2Ki 7,Da 11,1Ti 6,Ps 119:25-48|2Ki 8,Da 12,2Ti 1,Ps 119:49-72|2Ki 9,Ho 1,2Ti 2,Ps 119:73-96|2Ki 10,Ho 2,2Ti 3,Ps 119:97-120|2Ki 11-12,Ho 3-4,2Ti 4,Ps 119:121-144|2Ki 13,Ho 5-6,Tit 1,Ps 119:145-176|2Ki 14,Ho 7,Tit 2,Ps 120-122|2Ki 15,Ho 8,Tit 3,Ps 123-125|2Ki 16,Ho 9,Phm 1,Ps 126-128|2Ki 17,Ho 10,Heb 1,Ps 131|2Ki 18,Ho 11,Heb 2,Ps 132-134|2Ki 19,Ho 12,Heb 3,Ps 135-136|2Ki 20,Ho 13,Heb 4,Ps 137-138|2Ki 21,Ho 14,Heb 5,Ps 139|2Ki 22,Jl 1,Heb 6,Ps 140-141|2Ki 23,Jl 2,Heb 7,Ps 142-143|2Ki 24,Jl 3,Heb 8,Ps 144-145|2Ki 25,Am 1,Heb 9,Ps 146-147|1Ch 1-2,Am 2,Heb 10,Ps 148-150|1Ch 3-4,Am 3,Heb 11,Lk 1:1-38|1Ch 5-6,Am 4,Heb 12,Lk 1:39-80|1Ch 7-8,Am 5,Heb 13,Lk 2|1Ch 9-10,Am 6,Ja 1,Lk 3|1Ch 11-12,Am 7,Ja 2,Lk 4|1Ch 13-14,Am 8,Ja 3,Lk 5|1Ch 15,Am 9,Ja 4,Lk 6|1Ch 16,Ob 1,Ja 5,Lk 7|1Ch 17,Jon 1,1Pe 1,Lk 8|1Ch 18,Jon 2,1Pe 2,Lk 9|1Ch 19-20,Jon 3,1Pe 3,Lk 10|1Ch 21,Jon 4,1Pe 4,Lk 11|1Ch 22,Mi 1,1Pe 5,Lk 12|1Ch 23,Mi 2,2Pe 1,Lk 13|1Ch 24-25,Mi 3,2Pe 2,Lk 14|1Ch 26-27,Mi 4,2Pe 3,Lk 15|1Ch 28,Mi 5,1Jn 1,Lk 16|1Ch 29,Mi 6,1Jn 2,Lk 17|2Ch 1,Mi 7,1Jn 3,Lk 18|2Ch 2,Na 1,1Jn 4,Lk 19|2Ch 3-4,Na 2,1Jn 5,Lk 20|2Ch 5,Na 3,2Jn 1,Lk 21|2Ch 6,Hab 1,3Jn 1,Lk 22|2Ch 7,Hab 2,Ju 1,Lk 23|2Ch 8,Hab 3,Re 1,Lk 24|2Ch 9,Zep 1,Re 2,Jn 1|2Ch 10,Zep 2,Re 3,Jn 2|2Ch 11-12,Zep 3,Re 4,Jn 3|2Ch 13,Hg 1,Re 5,Jn 4|2Ch 14-15,Hg 2,Re 6,Jn 5|2Ch 16,Zec 1,Re 7,Jn 6|2Ch 17,Zec 2,Re 8,Jn 7|2Ch 18,Zec 3,Re 9,Jn 8|2Ch 19-20,Zec 4,Re 10,Jn 9|2Ch 21,Zec 5,Re 11,Jn 10|2Ch 22-23,Zec 6,Re 12,Jn 11|2Ch 24,Zec 7,Re 13,Jn 12|2Ch 25,Zec 8,Re 14,Jn 13|2Ch 26,Zec 9,Re 15,Jn 14|2Ch 27-28,Zec 10,Re 16,Jn 15|2Ch 29,Zec 11,Re 17,Jn 16|2Ch 30,Zec 12,Re 18,Jn 17|2Ch 31,Zec 13,Re 19,Jn 18|2Ch 32,Zec 14,Re 20,Jn 19|2Ch 33,Mal 1,Re 21,Jn 20|2Ch 34,Mal 2,Re 22,Jn 21|2Ch 35,Mal 3,Mt 1,Ps 1-2|2Ch 36,Mal 4,Mt 2,Ps 3-4";
+    // ※ 읽기표 데이터 — [버그수정] 2Ki 17 날의 "Ps 131" → "Ps 129-131" (시편 129~130편 누락 보완)
+    const COMPRESSED_DATA = "Gn 1,Ezr 1,Mt 1,Ac 1|Gn 2,Ezr 2,Mt 2,Ac 2|Gn 3,Ezr 3,Mt 3,Ac 3|Gn 4,Ezr 4,Mt 4,Ac 4|Gn 5,Ezr 5,Mt 5,Ac 5|Gn 6,Ezr 6,Mt 6,Ac 6|Gn 7,Ezr 7,Mt 7,Ac 7|Gn 8,Ezr 8,Mt 8,Ac 8|Gn 9-10,Ezr 9,Mt 9,Ac 9|Gn 11,Ezr 10,Mt 10,Ac 10|Gn 12,Neh 1,Mt 11,Ac 11|Gn 13,Neh 2,Mt 12,Ac 12|Gn 14,Neh 3,Mt 13,Ac 13|Gn 15,Neh 4,Mt 14,Ac 14|Gn 16,Neh 5,Mt 15,Ac 15|Gn 17,Neh 6,Mt 16,Ac 16|Gn 18,Neh 7,Mt 17,Ac 17|Gn 19,Neh 8,Mt 18,Ac 18|Gn 20,Neh 9,Mt 19,Ac 19|Gn 21,Neh 10,Mt 20,Ac 20|Gn 22,Neh 11,Mt 21,Ac 21|Gn 23,Neh 12,Mt 22,Ac 22|Gn 24,Neh 13,Mt 23,Ac 23|Gn 25,Est 1,Mt 24,Ac 24|Gn 26,Est 2,Mt 25,Ac 25|Gn 27,Est 3,Mt 26,Ac 26|Gn 28,Est 4,Mt 27,Ac 27|Gn 29,Est 5,Mt 28,Ac 28|Gn 30,Est 6,Mk 1,Rm 1|Gn 31,Est 7,Mk 2,Rm 2|Gn 32,Est 8,Mk 3,Rm 3|Gn 33,Est 9-10,Mk 4,Rm 4|Gn 34,Jb 1,Mk 5,Rm 5|Gn 35-36,Jb 2,Mk 6,Rm 6|Gn 37,Jb 3,Mk 7,Rm 7|Gn 38,Jb 4,Mk 8,Rm 8|Gn 39,Jb 5,Mk 9,Rm 9|Gn 40,Jb 6,Mk 10,Rm 10|Gn 41,Jb 7,Mk 11,Rm 11|Gn 42,Jb 8,Mk 12,Rm 12|Gn 43,Jb 9,Mk 13,Rm 13|Gn 44,Jb 10,Mk 14,Rm 14|Gn 45,Jb 11,Mk 15,Rm 15|Gn 46,Jb 12,Mk 16,Rm 16|Gn 47,Jb 13,Lk 1:1-38,1Co 1|Gn 48,Jb 14,Lk 1:39-80,1Co 2|Gn 49,Jb 15,Lk 2,1Co 3|Gn 50,Jb 16-17,Lk 3,1Co 4|Ex 1,Jb 18,Lk 4,1Co 5|Ex 2,Jb 19,Lk 5,1Co 6|Ex 3,Jb 20,Lk 6,1Co 7|Ex 4,Jb 21,Lk 7,1Co 8|Ex 5,Jb 22,Lk 8,1Co 9|Ex 6,Jb 23,Lk 9,1Co 10|Ex 7,Jb 24,Lk 10,1Co 11|Ex 8,Jb 25-26,Lk 11,1Co 12|Ex 9,Jb 27,Lk 12,1Co 13|Ex 10,Jb 28,Lk 13,1Co 14|Ex 11:1-12:20,Jb 29,Lk 14,1Co 15|Ex 12:21-51,Jb 30,Lk 15,1Co 16|Ex 13,Jb 31,Lk 16,2Co 1|Ex 14,Jb 32,Lk 17,2Co 2|Ex 15,Jb 33,Lk 18,2Co 3|Ex 16,Jb 34,Lk 19,2Co 4|Ex 17,Jb 35,Lk 20,2Co 5|Ex 18,Jb 36,Lk 21,2Co 6|Ex 19,Jb 37,Lk 22,2Co 7|Ex 20,Jb 38,Lk 23,2Co 8|Ex 21,Jb 39,Lk 24,2Co 9|Ex 22,Jb 40,Jn 1,2Co 10|Ex 23,Jb 41,Jn 2,2Co 11|Ex 24,Jb 42,Jn 3,2Co 12|Ex 25,Pr 1,Jn 4,2Co 13|Ex 26,Pr 2,Jn 5,Ga 1|Ex 27,Pr 3,Jn 6,Ga 2|Ex 28,Pr 4,Jn 7,Ga 3|Ex 29,Pr 5,Jn 8,Ga 4|Ex 30,Pr 6,Jn 9,Ga 5|Ex 31,Pr 7,Jn 10,Ga 6|Ex 32,Pr 8,Jn 11,Ep 1|Ex 33,Pr 9,Jn 12,Ep 2|Ex 34,Pr 10,Jn 13,Ep 3|Ex 35,Pr 11,Jn 14,Ep 4|Ex 36,Pr 12,Jn 15,Ep 5|Ex 37,Pr 13,Jn 16,Ep 6|Ex 38,Pr 14,Jn 17,Ph 1|Ex 39,Pr 15,Jn 18,Ph 2|Ex 40,Pr 16,Jn 19,Ph 3|Lv 1,Pr 17,Jn 20,Ph 4|Lv 2-3,Pr 18,Jn 21,Cl 1|Lv 4,Pr 19,Ps 1-2,Cl 2|Lv 5,Pr 20,Ps 3-4,Cl 3|Lv 6,Pr 21,Ps 5-6,Cl 4|Lv 7,Pr 22,Ps 7-8,1Th 1|Lv 8,Pr 23,Ps 9,1Th 2|Lv 9,Pr 24,Ps 10,1Th 3|Lv 10,Pr 25,Ps 11-12,1Th 4|Lv 11-12,Pr 26,Ps 13-14,1Th 5|Lv 13,Pr 27,Ps 15-16,2Th 1|Lv 14,Pr 28,Ps 17,2Th 2|Lv 15,Pr 29,Ps 18,2Th 3|Lv 16,Pr 30,Ps 19,1Ti 1|Lv 17,Pr 31,Ps 20-21,1Ti 2|Lv 18,Ec 1,Ps 22,1Ti 3|Lv 19,Ec 2,Ps 23-24,1Ti 4|Lv 20,Ec 3,Ps 25,1Ti 5|Lv 21,Ec 4,Ps 26-27,1Ti 6|Lv 22,Ec 5,Ps 28-29,2Ti 1|Lv 23,Ec 6,Ps 30,2Ti 2|Lv 24,Ec 7,Ps 31,2Ti 3|Lv 25,Ec 8,Ps 32,2Ti 4|Lv 26,Ec 9,Ps 33,Tit 1|Lv 27,Ec 10,Ps 34,Tit 2|Nu 1,Ec 11,Ps 35,Tit 3|Nu 2,Ec 12,Ps 36,Phm 1|Nu 3,So 1,Ps 37,Heb 1|Nu 4,So 2,Ps 38,Heb 2|Nu 5,So 3,Ps 39,Heb 3|Nu 6,So 4,Ps 40-41,Heb 4|Nu 7,So 5,Ps 42-43,Heb 5|Nu 8,So 6,Ps 44,Heb 6|Nu 9,So 7,Ps 45,Heb 7|Nu 10,So 8,Ps 46-47,Heb 8|Nu 11,Is 1,Ps 48,Heb 9|Nu 12-13,Is 2,Ps 49,Heb 10|Nu 14,Is 3-4,Ps 50,Heb 11|Nu 15,Is 5,Ps 51,Heb 12|Nu 16,Is 6,Ps 52-54,Heb 13|Nu 17-18,Is 7,Ps 55,Ja 1|Nu 19,Is 8:1-9:7,Ps 56-57,Ja 2|Nu 20,Is 9:8-10:4,Ps 58-59,Ja 3|Nu 21,Is 10:5-34,Ps 60-61,Ja 4|Nu 22,Is 11-12,Ps 62-63,Ja 5|Nu 23,Is 13,Ps 64-65,1Pe 1|Nu 24,Is 14,Ps 66-67,1Pe 2|Nu 25,Is 15,Ps 68,1Pe 3|Nu 26,Is 16,Ps 69,1Pe 4|Nu 27,Is 17-18,Ps 70-71,1Pe 5|Nu 28,Is 19-20,Ps 72,2Pe 1|Nu 29,Is 21,Ps 73,2Pe 2|Nu 30,Is 22,Ps 74,2Pe 3|Nu 31,Is 23,Ps 75-76,1Jn 1|Nu 32,Is 24,Ps 77,1Jn 2|Nu 33,Is 25,Ps 78:1-39,1Jn 3|Nu 34,Is 26,Ps 78:40-72,1Jn 4|Nu 35,Is 27,Ps 79,1Jn 5|Nu 36,Is 28,Ps 80,2Jn 1|Dt 1,Is 29,Ps 81-82,3Jn 1|Dt 2,Is 30,Ps 83-84,Ju 1|Dt 3,Is 31,Ps 85,Re 1|Dt 4,Is 32,Ps 86-87,Re 2|Dt 5,Is 33,Ps 88,Re 3|Dt 6,Is 34,Ps 89,Re 4|Dt 7,Is 35,Ps 90,Re 5|Dt 8,Is 36,Ps 91,Re 6|Dt 9,Is 37,Ps 92-93,Re 7|Dt 10,Is 38,Ps 94,Re 8|Dt 11,Is 39,Ps 95-96,Re 9|Dt 12,Is 40,Ps 97-98,Re 10|Dt 13-14,Is 41,Ps 99-101,Re 11|Dt 15,Is 42,Ps 102,Re 12|Dt 16,Is 43,Ps 103,Re 13|Dt 17,Is 44,Ps 104,Re 14|Dt 18,Is 45,Ps 105,Re 15|Dt 19,Is 46,Ps 106,Re 16|Dt 20,Is 47,Ps 107,Re 17|Dt 21,Is 48,Ps 108-109,Re 18|Dt 22,Is 49,Ps 110-111,Re 19|Dt 23,Is 50,Ps 112-113,Re 20|Dt 24,Is 51,Ps 114-115,Re 21|Dt 25,Is 52,Ps 116,Re 22|Dt 26,Is 53,Ps 117-118,Mt 1|Dt 27:1-28:19,Is 54,Ps 119:1-24,Mt 2|Dt 28:20-68,Is 55,Ps 119:25-48,Mt 3|Dt 29,Is 56,Ps 119:49-72,Mt 4|Dt 30,Is 57,Ps 119:73-96,Mt 5|Dt 31,Is 58,Ps 119:97-120,Mt 6|Dt 32,Is 59,Ps 119:121-144,Mt 7|Dt 33-34,Is 60,Ps 119:145-176,Mt 8|Jos 1,Is 61,Ps 120-122,Mt 9|Jos 2,Is 62,Ps 123-125,Mt 10|Jos 3,Is 63,Ps 126-128,Mt 11|Jos 4,Is 64,Ps 129-131,Mt 12|Jos 5:1-6:5,Is 65,Ps 132-134,Mt 13|Jos 6:6-27,Is 66,Ps 135-136,Mt 14|Jos 7,Je 1,Ps 137-138,Mt 15|Jos 8,Je 2,Ps 139,Mt 16|Jos 9,Je 3,Ps 140-141,Mt 17|Jos 10,Je 4,Ps 142-143,Mt 18|Jos 11,Je 5,Ps 144-145,Mt 19|Jos 12-13,Je 6,Ps 146-147,Mt 20|Jos 14-15,Je 7,Ps 148-150,Mt 21|Jos 16-17,Je 8,Ac 1,Mt 22|Jos 18-19,Je 9,Ac 2,Mt 23|Jos 20-21,Je 10,Ac 3,Mt 24|Jos 22,Je 11,Ac 4,Mt 25|Jos 23,Je 12,Ac 5,Mt 26|Jos 24,Je 13,Ac 6,Mt 27|Jdg 1,Je 14,Ac 7,Mt 28|Jdg 2,Je 15,Ac 8,Mk 1|Jdg 3,Je 16,Ac 9,Mk 2|Jdg 4,Je 17,Ac 10,Mk 3|Jdg 5,Je 18,Ac 11,Mk 4|Jdg 6,Je 19,Ac 12,Mk 5|Jdg 7,Je 20,Ac 13,Mk 6|Jdg 8,Je 21,Ac 14,Mk 7|Jdg 9,Je 22,Ac 15,Mk 8|Jdg 10,Je 23,Ac 16,Mk 9|Jdg 11,Je 24,Ac 17,Mk 10|Jdg 12,Je 25,Ac 18,Mk 11|Jdg 13,Je 26,Ac 19,Mk 12|Jdg 14,Je 27,Ac 20,Mk 13|Jdg 15,Je 28,Ac 21,Mk 14|Jdg 16,Je 29,Ac 22,Mk 15|Jdg 17,Je 30-31,Ac 23,Mk 16|Jdg 18,Je 32,Ac 24,Ps 1-2|Jdg 19,Je 33,Ac 25,Ps 3-4|Jdg 20,Je 34,Ac 26,Ps 5-6|Jdg 21,Je 35,Ac 27,Ps 7-8|Ru 1,Je 36,Ac 28,Ps 9|Ru 2,Je 37,Rm 1,Ps 10|Ru 3-4,Je 38,Rm 2,Ps 11-12|1Sa 1,Je 39,Rm 3,Ps 13-14|1Sa 2,Je 40,Rm 4,Ps 15-16|1Sa 3,Je 41,Rm 5,Ps 17|1Sa 4,Je 42,Rm 6,Ps 18|1Sa 5-6,Je 43,Rm 7,Ps 19|1Sa 7-8,Je 44,Rm 8,Ps 20-21|1Sa 9,Je 45-46,Rm 9,Ps 22|1Sa 10,Je 47,Rm 10,Ps 23-24|1Sa 11,Je 48,Rm 11,Ps 25|1Sa 12,Je 49,Rm 12,Ps 26-27|1Sa 13,Je 50,Rm 13,Ps 28-29|1Sa 14,Je 51,Rm 14,Ps 30|1Sa 15,Je 52,Rm 15,Ps 31|1Sa 16,La 1,Rm 16,Ps 32|1Sa 17,La 2,1Co 1,Ps 33|1Sa 18,La 3,1Co 2,Ps 34|1Sa 19,La 4,1Co 3,Ps 35|1Sa 20,La 5,1Co 4,Ps 36|1Sa 21-22,Ez 1,1Co 5,Ps 37|1Sa 23,Ez 2,1Co 6,Ps 38|1Sa 24,Ez 3,1Co 7,Ps 39|1Sa 25,Ez 4,1Co 8,Ps 40-41|1Sa 26,Ez 5,1Co 9,Ps 42-43|1Sa 27,Ez 6,1Co 10,Ps 44|1Sa 28,Ez 7,1Co 11,Ps 45|1Sa 29-30,Ez 8,1Co 12,Ps 46-47|1Sa 31,Ez 9,1Co 13,Ps 48|2Sa 1,Ez 10,1Co 14,Ps 49|2Sa 2,Ez 11,1Co 15,Ps 50|2Sa 3,Ez 12,1Co 16,Ps 51|2Sa 4-5,Ez 13,2Co 1,Ps 52-54|2Sa 6,Ez 14,2Co 2,Ps 55|2Sa 7,Ez 15,2Co 3,Ps 56-57|2Sa 8-9,Ez 16,2Co 4,Ps 58-59|2Sa 10,Ez 17,2Co 5,Ps 60-61|2Sa 11,Ez 18,2Co 6,Ps 62-63|2Sa 12,Ez 19,2Co 7,Ps 64-65|2Sa 13,Ez 20,2Co 8,Ps 66-67|2Sa 14,Ez 21,2Co 9,Ps 68|2Sa 15,Ez 22,2Co 10,Ps 69|2Sa 16,Ez 23,2Co 11,Ps 70-71|2Sa 17,Ez 24,2Co 12,Ps 72|2Sa 18,Ez 25,2Co 13,Ps 73|2Sa 19,Ez 26,Ga 1,Ps 74|2Sa 20,Ez 27,Ga 2,Ps 75-76|2Sa 21,Ez 28,Ga 3,Ps 77|2Sa 22,Ez 29,Ga 4,Ps 78:1-39|2Sa 23,Ez 30,Ga 5,Ps 78:40-72|2Sa 24,Ez 31,Ga 6,Ps 79|1Ki 1,Ez 32,Ep 1,Ps 80|1Ki 2,Ez 33,Ep 2,Ps 81-82|1Ki 3,Ez 34,Ep 3,Ps 83-84|1Ki 4-5,Ez 35,Ep 4,Ps 85|1Ki 6,Ez 36,Ep 5,Ps 86-87|1Ki 7,Ez 37,Ep 6,Ps 88|1Ki 8,Ez 38,Ph 1,Ps 89|1Ki 9,Ez 39,Ph 2,Ps 90|1Ki 10,Ez 40,Ph 3,Ps 91|1Ki 11,Ez 41,Ph 4,Ps 92-93|1Ki 12,Ez 42,Cl 1,Ps 94|1Ki 13,Ez 43,Cl 2,Ps 95-96|1Ki 14,Ez 44,Cl 3,Ps 97-98|1Ki 15,Ez 45,Cl 4,Ps 99-101|1Ki 16,Ez 46,1Th 1,Ps 102|1Ki 17,Ez 47,1Th 2,Ps 103|1Ki 18,Ez 48,1Th 3,Ps 104|1Ki 19,Da 1,1Th 4,Ps 105|1Ki 20,Da 2,1Th 5,Ps 106|1Ki 21,Da 3,2Th 1,Ps 107|1Ki 22,Da 4,2Th 2,Ps 108-109|2Ki 1,Da 5,2Th 3,Ps 110-111|2Ki 2,Da 6,1Ti 1,Ps 112-113|2Ki 3,Da 7,1Ti 2,Ps 114-115|2Ki 4,Da 8,1Ti 3,Ps 116|2Ki 5,Da 9,1Ti 4,Ps 117-118|2Ki 6,Da 10,1Ti 5,Ps 119:1-24|2Ki 7,Da 11,1Ti 6,Ps 119:25-48|2Ki 8,Da 12,2Ti 1,Ps 119:49-72|2Ki 9,Ho 1,2Ti 2,Ps 119:73-96|2Ki 10,Ho 2,2Ti 3,Ps 119:97-120|2Ki 11-12,Ho 3-4,2Ti 4,Ps 119:121-144|2Ki 13,Ho 5-6,Tit 1,Ps 119:145-176|2Ki 14,Ho 7,Tit 2,Ps 120-122|2Ki 15,Ho 8,Tit 3,Ps 123-125|2Ki 16,Ho 9,Phm 1,Ps 126-128|2Ki 17,Ho 10,Heb 1,Ps 129-131|2Ki 18,Ho 11,Heb 2,Ps 132-134|2Ki 19,Ho 12,Heb 3,Ps 135-136|2Ki 20,Ho 13,Heb 4,Ps 137-138|2Ki 21,Ho 14,Heb 5,Ps 139|2Ki 22,Jl 1,Heb 6,Ps 140-141|2Ki 23,Jl 2,Heb 7,Ps 142-143|2Ki 24,Jl 3,Heb 8,Ps 144-145|2Ki 25,Am 1,Heb 9,Ps 146-147|1Ch 1-2,Am 2,Heb 10,Ps 148-150|1Ch 3-4,Am 3,Heb 11,Lk 1:1-38|1Ch 5-6,Am 4,Heb 12,Lk 1:39-80|1Ch 7-8,Am 5,Heb 13,Lk 2|1Ch 9-10,Am 6,Ja 1,Lk 3|1Ch 11-12,Am 7,Ja 2,Lk 4|1Ch 13-14,Am 8,Ja 3,Lk 5|1Ch 15,Am 9,Ja 4,Lk 6|1Ch 16,Ob 1,Ja 5,Lk 7|1Ch 17,Jon 1,1Pe 1,Lk 8|1Ch 18,Jon 2,1Pe 2,Lk 9|1Ch 19-20,Jon 3,1Pe 3,Lk 10|1Ch 21,Jon 4,1Pe 4,Lk 11|1Ch 22,Mi 1,1Pe 5,Lk 12|1Ch 23,Mi 2,2Pe 1,Lk 13|1Ch 24-25,Mi 3,2Pe 2,Lk 14|1Ch 26-27,Mi 4,2Pe 3,Lk 15|1Ch 28,Mi 5,1Jn 1,Lk 16|1Ch 29,Mi 6,1Jn 2,Lk 17|2Ch 1,Mi 7,1Jn 3,Lk 18|2Ch 2,Na 1,1Jn 4,Lk 19|2Ch 3-4,Na 2,1Jn 5,Lk 20|2Ch 5,Na 3,2Jn 1,Lk 21|2Ch 6,Hab 1,3Jn 1,Lk 22|2Ch 7,Hab 2,Ju 1,Lk 23|2Ch 8,Hab 3,Re 1,Lk 24|2Ch 9,Zep 1,Re 2,Jn 1|2Ch 10,Zep 2,Re 3,Jn 2|2Ch 11-12,Zep 3,Re 4,Jn 3|2Ch 13,Hg 1,Re 5,Jn 4|2Ch 14-15,Hg 2,Re 6,Jn 5|2Ch 16,Zec 1,Re 7,Jn 6|2Ch 17,Zec 2,Re 8,Jn 7|2Ch 18,Zec 3,Re 9,Jn 8|2Ch 19-20,Zec 4,Re 10,Jn 9|2Ch 21,Zec 5,Re 11,Jn 10|2Ch 22-23,Zec 6,Re 12,Jn 11|2Ch 24,Zec 7,Re 13,Jn 12|2Ch 25,Zec 8,Re 14,Jn 13|2Ch 26,Zec 9,Re 15,Jn 14|2Ch 27-28,Zec 10,Re 16,Jn 15|2Ch 29,Zec 11,Re 17,Jn 16|2Ch 30,Zec 12,Re 18,Jn 17|2Ch 31,Zec 13,Re 19,Jn 18|2Ch 32,Zec 14,Re 20,Jn 19|2Ch 33,Mal 1,Re 21,Jn 20|2Ch 34,Mal 2,Re 22,Jn 21|2Ch 35,Mal 3,Mt 1,Ps 1-2|2Ch 36,Mal 4,Mt 2,Ps 3-4";
 
     const bookMap = {
         'Gn': '창세기', 'Ex': '출애굽기', 'Lv': '레위기', 'Nu': '민수기', 'Dt': '신명기',
@@ -271,163 +432,469 @@
     const bibleOrderMap = {};
     bibleOrder.forEach((bk, i) => bibleOrderMap[bk] = i);
 
-    let selectedDate = new Date();
-    let calDate = new Date();
+    const STORAGE_KEY = 'mcheyne_progress_v3';   // 기존 기록 그대로 이어서 사용
+    const BACKUP_KEY = 'mcheyne_last_backup';
+    const VIEW_KEY = 'mcheyne_cal_view';
+    const PER_DAY = 8;
+
     const mcheyneData = COMPRESSED_DATA.split('|').map(day => day.split(','));
 
-    function init() {
-        renderCalendar();
-        renderList();
-        updateProgress();
+    let selectedDate = startOfDay(new Date());
+    let calDate = startOfDay(new Date());
+    let lastTodayKey = formatDateKey(new Date());
+    let calView = storageGet(VIEW_KEY) === 'month' ? 'month' : 'week';
+    let progress = loadProgress();
+
+    // ───────── 저장소 (오류에 안전하게) ─────────
+    function storageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function storageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+    function loadProgress() {
+        let p = {};
+        try { p = JSON.parse(storageGet(STORAGE_KEY) || '{}') || {}; } catch (e) { p = {}; }
+        // [정리] 해제된 항목(false) 삭제 + 시편 수정에 따른 기존 키 이전
+        let changed = false;
+        for (const k of Object.keys(p)) {
+            if (!p[k]) { delete p[k]; changed = true; continue; }
+            if (k.endsWith('_Ps131')) {
+                p[k.replace(/_Ps131$/, '_Ps129-131')] = true;
+                delete p[k];
+                changed = true;
+            }
+        }
+        if (changed) storageSet(STORAGE_KEY, JSON.stringify(p));
+        return p;
+    }
+    function saveProgress() {
+        if (!storageSet(STORAGE_KEY, JSON.stringify(progress))) {
+            showToast('저장하지 못했습니다. 브라우저 설정을 확인해 주세요.');
+        }
     }
 
-    function formatDateKey(date) {
-        const offset = date.getTimezoneOffset() * 60000;
-        return (new Date(date - offset)).toISOString().slice(0, 10);
+    // ───────── 날짜 도우미 ─────────
+    function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function formatDateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    // [버그수정] "YYYY-MM-DD"를 UTC가 아닌 현지 날짜로 해석
+    function parseDateKey(k) {
+        const [y, m, d] = k.split('-').map(Number);
+        return new Date(y, m - 1, d);
     }
-
     function getDayOfYear(date) {
         const start = new Date(date.getFullYear(), 0, 0);
-        const diff = date - start;
-        const oneDay = 1000 * 60 * 60 * 24;
-        return Math.floor(diff / oneDay);
+        return Math.round((startOfDay(date) - start) / 86400000);
     }
+    function daysInYear(y) { return (new Date(y, 1, 29).getMonth() === 1) ? 366 : 365; }
+    function isSameDay(a, b) { return formatDateKey(a) === formatDateKey(b); }
 
-    function translateBook(text) {
-        const parts = text.trim().split(' ');
-        if (parts.length < 2) return text;
-        const abbr = parts[0];
-        const rest = parts.slice(1).join(' ');
-        return (bookMap[abbr] || abbr) + ' ' + rest + '장';
+    // ───────── 읽기표 ─────────
+    function getReadings(date) {
+        const doy = getDayOfYear(date);
+        const idx1 = ((doy - 1) * 2) % 365;
+        const idx2 = (idx1 + 1) % 365;
+        return sortChapters([...mcheyneData[idx1], ...mcheyneData[idx2]]);
     }
 
     function sortChapters(chapters) {
         return chapters.sort((a, b) => {
-            const partsA = a.trim().split(' ');
-            const partsB = b.trim().split(' ');
-            const bookA = partsA[0];
-            const bookB = partsB[0];
-            const orderA = bibleOrderMap[bookA] !== undefined ? bibleOrderMap[bookA] : 999;
-            const orderB = bibleOrderMap[bookB] !== undefined ? bibleOrderMap[bookB] : 999;
-            if (orderA !== orderB) return orderA - orderB;
-            return parseInt(partsA[1]) - parseInt(partsB[1]);
+            const pa = a.trim().split(' '), pb = b.trim().split(' ');
+            const oa = bibleOrderMap[pa[0]] ?? 999, ob = bibleOrderMap[pb[0]] ?? 999;
+            if (oa !== ob) return oa - ob;
+            return parseInt(pa[1]) - parseInt(pb[1]);
         });
+    }
+
+    // [버그수정] 절 범위에는 '장'을 붙이지 않음, 시편은 '편'
+    function formatRef(raw) {
+        const parts = raw.trim().split(' ');
+        const abbr = parts[0];
+        const rest = parts.slice(1).join(' ');
+        const book = bookMap[abbr] || abbr;
+        const unit = abbr === 'Ps' ? '편' : '장';
+        let ch, m;
+        if ((m = rest.match(/^(\d+):(\d+)-(\d+):(\d+)$/))) ch = `${m[1]}:${m[2]}–${m[3]}:${m[4]}`;   // 11:1–12:20
+        else if ((m = rest.match(/^(\d+):(\d+)-(\d+)$/))) ch = `${m[1]}${unit} ${m[2]}–${m[3]}절`;      // 119편 1–24절
+        else if ((m = rest.match(/^(\d+)-(\d+)$/))) ch = `${m[1]}–${m[2]}${unit}`;                     // 9–10장
+        else ch = `${rest}${unit}`;                                                                    // 1장
+        return { book, ch };
+    }
+
+    function itemId(dateKey, raw) { return `${dateKey}_${raw.replace(/\s/g, '')}`; }
+
+    // 날짜별 체크 개수 집계
+    function buildDateCounts() {
+        const counts = {};
+        for (const k of Object.keys(progress)) {
+            if (!progress[k]) continue;
+            const dk = k.split('_')[0];
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+            counts[dk] = Math.min(PER_DAY, (counts[dk] || 0) + 1);
+        }
+        return counts;
+    }
+
+    // ───────── 화면 그리기 ─────────
+    function renderAll() {
+        const counts = buildDateCounts();
+        renderHeader();
+        renderList();
+        renderCalendar(counts);
+        updateProgress(counts);
+        updateBackupBadge();
+    }
+
+    function renderHeader() {
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('currentDayStr').textContent = selectedDate.toLocaleDateString('ko-KR', options);
     }
 
     function renderList() {
         const listEl = document.getElementById('chapterList');
-        const headerDate = document.getElementById('headerDate');
-        const currentDayStr = document.getElementById('currentDayStr');
-        
-        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
-        const fullDate = selectedDate.toLocaleDateString('ko-KR', options);
-        
-        headerDate.textContent = "맥체인 성경읽기"; 
-        currentDayStr.textContent = fullDate;
-
-        const dayOfYear = getDayOfYear(selectedDate);
-        let idx1 = ((dayOfYear - 1) * 2) % 365;
-        let idx2 = ((dayOfYear - 1) * 2 + 1) % 365;
-
-        let combinedChapters = sortChapters([...mcheyneData[idx1], ...mcheyneData[idx2]]);
-        
-        listEl.innerHTML = '';
-        const savedProgress = JSON.parse(localStorage.getItem('mcheyne_progress_v3') || '{}');
         const dateKey = formatDateKey(selectedDate);
+        const readings = getReadings(selectedDate);
+        const isToday = isSameDay(selectedDate, new Date());
 
-        combinedChapters.forEach((rawText, index) => {
-            const id = `${dateKey}_${rawText.replace(/\s/g, '')}`;
-            const isChecked = savedProgress[id];
+        document.getElementById('listTitle').textContent = isToday
+            ? '오늘의 말씀'
+            : `${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일 말씀`;
+
+        listEl.innerHTML = '';
+        let done = 0;
+        readings.forEach(raw => {
+            const id = itemId(dateKey, raw);
+            const isChecked = !!progress[id];
+            if (isChecked) done++;
+            const { book, ch } = formatRef(raw);
             const li = document.createElement('li');
             li.className = `chapter-item ${isChecked ? 'checked' : ''}`;
+            li.setAttribute('role', 'checkbox');
+            li.setAttribute('aria-checked', isChecked);
             li.onclick = () => toggleCheck(id);
-            li.innerHTML = `<div class="checkbox"></div><span class="chapter-text">${translateBook(rawText)}</span>`;
+            li.innerHTML = `<div class="checkbox"></div>
+                <div class="chapter-text">
+                    <span class="chapter-book">${book}</span>
+                    <span class="chapter-ch ${ch.length >= 12 ? 'xlong' : ch.length > 9 ? 'long' : ''}">${ch}</span>
+                </div>`;
             listEl.appendChild(li);
         });
+
+        const countEl = document.getElementById('dayCount');
+        countEl.textContent = `${done} / ${readings.length}`;
+        countEl.classList.toggle('done', done === readings.length);
+        document.getElementById('doneBanner').classList.toggle('show', done === readings.length);
     }
 
     function toggleCheck(id) {
-        const progress = JSON.parse(localStorage.getItem('mcheyne_progress_v3') || '{}');
-        progress[id] = !progress[id];
-        localStorage.setItem('mcheyne_progress_v3', JSON.stringify(progress));
-        renderList(); 
-        updateProgress(); 
+        const before = getReadings(selectedDate).filter(r => progress[itemId(formatDateKey(selectedDate), r)]).length;
+        if (progress[id]) delete progress[id];   // [정리] false를 남기지 않고 삭제
+        else progress[id] = true;
+        saveProgress();
+
+        const after = before + (progress[id] ? 1 : -1);
+        // [추가] 진동 피드백 (안드로이드)
+        try {
+            if (navigator.vibrate) navigator.vibrate(after === PER_DAY && progress[id] ? [15, 60, 30] : 10);
+        } catch (e) {}
+        renderAll();
     }
 
-    function updateProgress() {
-        const progress = JSON.parse(localStorage.getItem('mcheyne_progress_v3') || '{}');
+    function updateProgress(counts) {
         const year = selectedDate.getFullYear();
         const month = selectedDate.getMonth();
         let checkedYear = 0, checkedMonth = 0;
 
-        for (const [key, val] of Object.entries(progress)) {
-            if (val && key.includes('_')) {
-                const d = new Date(key.split('_')[0]);
-                if (!isNaN(d.getTime()) && d.getFullYear() === year) {
-                    checkedYear++;
-                    if (d.getMonth() === month) checkedMonth++;
-                }
+        for (const [dk, n] of Object.entries(counts)) {
+            const d = parseDateKey(dk);
+            if (d.getFullYear() === year) {
+                checkedYear += n;
+                if (d.getMonth() === month) checkedMonth += n;
             }
         }
+        const pctYear = Math.min(100, (checkedYear / (daysInYear(year) * PER_DAY)) * 100).toFixed(1);
+        const dim = new Date(year, month + 1, 0).getDate();
+        const pctMonth = Math.min(100, (checkedMonth / (dim * PER_DAY)) * 100).toFixed(1);
 
-        const pctYear = Math.min(100, (checkedYear / (365 * 8)) * 100).toFixed(1);
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const pctMonth = Math.min(100, (checkedMonth / (daysInMonth * 8)) * 100).toFixed(1);
+        const thisYear = new Date().getFullYear();
+        const thisMonth = new Date().getMonth();
+        document.getElementById('monthLabel').textContent =
+            (year === thisYear && month === thisMonth) ? '이번 달' : `${month + 1}월`;
+        document.getElementById('yearLabel').textContent =
+            (year === thisYear) ? '올해 전체' : `${year}년`;
 
         document.getElementById('monthPercent').textContent = pctMonth + '%';
         document.getElementById('monthBar').style.width = pctMonth + '%';
         document.getElementById('yearPercent').textContent = pctYear + '%';
         document.getElementById('yearBar').style.width = pctYear + '%';
+
+        updatePace(counts);
     }
 
-    function renderCalendar() {
+    // [추가] 진도 대비: 올해 처음 읽기 시작한 날부터 오늘까지 예정량과 비교
+    function updatePace(counts) {
+        const paceEl = document.getElementById('paceStr');
+        const today = startOfDay(new Date());
+        const y = today.getFullYear();
+        const todayKey = formatDateKey(today);
+
+        const keys = Object.keys(counts).filter(k => k.startsWith(y + '-')).sort();
+        if (keys.length === 0) {
+            paceEl.className = 'pace';
+            paceEl.innerHTML = '첫 말씀을 체크하시면 진도가 표시됩니다';
+            return;
+        }
+        const start = keys[0] < todayKey ? parseDateKey(keys[0]) : today;
+        const days = Math.round((today - start) / 86400000) + 1;
+        const expected = days * PER_DAY;
+        let done = 0, ahead = 0;
+        for (const k of keys) {
+            if (k <= todayKey) done += counts[k];
+            else ahead += counts[k];
+        }
+        const behind = expected - done;
+        if (behind > 0) {
+            paceEl.className = 'pace';
+            paceEl.innerHTML = `예정 ${expected} · 완료 ${done} · <b>밀린 읽기 ${behind}개</b>`;
+        } else {
+            paceEl.className = 'pace ok';
+            paceEl.innerHTML = `예정 ${expected} · 완료 ${done} · <b>진도 완료 ✓</b>` + (ahead ? ` (미리 ${ahead})` : '');
+        }
+    }
+
+    // [수정] 주간(기본) / 월간 전환 달력 + 날짜별 읽기 상태 표시
+    function renderCalendar(counts) {
         const grid = document.getElementById('calendarGrid');
         const title = document.getElementById('calTitle');
-        const year = calDate.getFullYear();
-        const month = calDate.getMonth();
-        title.textContent = `${year}년 ${month + 1}월`;
         grid.innerHTML = '';
 
-        ['일','월','화','수','목','금','토'].forEach(d => {
+        ['일', '월', '화', '수', '목', '금', '토'].forEach((d, i) => {
             const el = document.createElement('div');
-            el.className = 'cal-day-header';
+            el.className = 'cal-day-header' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '');
             el.textContent = d;
             grid.appendChild(el);
         });
 
-        const firstDay = new Date(year, month, 1).getDay();
-        const lastDate = new Date(year, month + 1, 0).getDate();
-        const totalSlots = 42; 
-
-        for(let i=0; i<firstDay; i++) {
-            grid.appendChild(document.createElement('div')).className = 'cal-day empty';
-        }
-
         const todayKey = formatDateKey(new Date());
         const selectedKey = formatDateKey(selectedDate);
+        let cells = [];
+        let refMonth;
 
-        for(let i=1; i<=lastDate; i++) {
-            const d = new Date(year, month, i);
-            const dKey = formatDateKey(d);
-            const el = document.createElement('div');
-            el.className = 'cal-day';
-            el.textContent = i;
-            if (dKey === todayKey) el.classList.add('today');
-            if (dKey === selectedKey) el.classList.add('selected');
-            el.onclick = () => { selectedDate = d; renderCalendar(); renderList(); };
-            grid.appendChild(el);
+        if (calView === 'week') {
+            const start = new Date(calDate.getFullYear(), calDate.getMonth(), calDate.getDate() - calDate.getDay());
+            const mid = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 3);
+            title.textContent = `${mid.getFullYear()}년 ${mid.getMonth() + 1}월`;
+            refMonth = -1; // 주간 보기에서는 흐리게 처리하지 않음
+            for (let i = 0; i < 7; i++) cells.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+            document.getElementById('viewBtn').textContent = '월간 ▾';
+        } else {
+            const year = calDate.getFullYear(), month = calDate.getMonth();
+            title.textContent = `${year}년 ${month + 1}월`;
+            refMonth = month;
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+            for (let i = 0; i < firstDay; i++) cells.push(null);
+            for (let i = 1; i <= lastDate; i++) cells.push(new Date(year, month, i));
+            while (cells.length % 7 !== 0) cells.push(null);
+            document.getElementById('viewBtn').textContent = '주간 ▴';
         }
 
-        const filledSlots = firstDay + lastDate;
-        for(let i=filledSlots; i<totalSlots; i++) {
-             const el = document.createElement('div');
-             el.className = 'cal-day empty';
-             grid.appendChild(el);
+        cells.forEach((d, i) => {
+            const el = document.createElement('div');
+            if (!d) { el.className = 'cal-day empty'; grid.appendChild(el); return; }
+            const dKey = formatDateKey(d);
+            const n = counts[dKey] || 0;
+            const dow = d.getDay();
+            el.className = 'cal-day';
+            if (dow === 0) el.classList.add('sun');
+            if (dow === 6) el.classList.add('sat');
+            if (refMonth !== -1 && d.getMonth() !== refMonth) el.classList.add('other-month');
+            if (n >= PER_DAY) el.classList.add('full');
+            if (dKey === todayKey) el.classList.add('today');
+            if (dKey === selectedKey) el.classList.add('selected');
+            el.textContent = d.getDate();
+            if (n > 0 && n < PER_DAY) {
+                const dot = document.createElement('i');
+                dot.className = 'dot';
+                el.appendChild(dot);
+            }
+            el.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일, ${n}/${PER_DAY} 읽음`);
+            // [버그수정] 날짜를 누르면 진행률까지 함께 갱신
+            el.onclick = () => { selectedDate = d; calDate = d; renderAll(); };
+            grid.appendChild(el);
+        });
+    }
+
+    function changePeriod(delta) {
+        if (calView === 'week') {
+            calDate = new Date(calDate.getFullYear(), calDate.getMonth(), calDate.getDate() + delta * 7);
+        } else {
+            // [버그수정] 31일에 다음 달로 넘기면 두 달이 건너뛰던 문제 → 1일 기준으로 이동
+            calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+        }
+        renderCalendar(buildDateCounts());
+    }
+
+    function goToday() {
+        selectedDate = startOfDay(new Date());
+        calDate = startOfDay(new Date());
+        renderAll();
+    }
+
+    function toggleView() {
+        calView = calView === 'week' ? 'month' : 'week';
+        storageSet(VIEW_KEY, calView);
+        // 전환 시 선택한 날짜가 보이도록
+        calDate = new Date(selectedDate);
+        renderCalendar(buildDateCounts());
+    }
+
+    // ───────── 백업 / 복원 ─────────
+    function backupPayload() {
+        return JSON.stringify({
+            app: 'mcheyne-2x', version: 3,
+            exportedAt: new Date().toISOString(),
+            progress
+        });
+    }
+    function markBackedUp() { storageSet(BACKUP_KEY, formatDateKey(new Date())); updateBackupBadge(); }
+
+    function updateBackupBadge() {
+        const last = storageGet(BACKUP_KEY);
+        const hasData = Object.keys(progress).length > 0;
+        let stale = hasData;
+        if (last) stale = hasData && (new Date() - parseDateKey(last)) / 86400000 > 30;
+        document.getElementById('menuBtn').classList.toggle('needs-backup', stale);
+        document.getElementById('sheetDesc').textContent =
+            '읽기 기록은 이 휴대폰의 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 한 달에 한 번쯤 백업해 두시기를 권해 드립니다.'
+            + (last ? ` (마지막 백업: ${last})` : ' (아직 백업한 적이 없습니다)');
+    }
+
+    function exportFile() {
+        try {
+            const blob = new Blob([backupPayload()], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `mcheyne_backup_${formatDateKey(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            markBackedUp();
+            showToast('백업 파일을 저장했습니다');
+        } catch (e) {
+            showToast('파일 저장이 막혀 있습니다. "복사"를 이용해 주세요');
         }
     }
 
-    function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
-    init();
+    async function copyBackup() {
+        const text = backupPayload();
+        try {
+            await navigator.clipboard.writeText(text);
+            markBackedUp();
+            showToast('백업 내용을 복사했습니다');
+        } catch (e) {
+            // 클립보드가 막힌 환경: 입력칸에 내용을 띄워 직접 복사하게 함
+            const area = document.getElementById('pasteArea');
+            document.getElementById('pasteBox').classList.add('open');
+            document.getElementById('pasteApplyBtn').style.display = 'none';
+            area.value = text; area.focus(); area.select();
+            showToast('내용을 길게 눌러 전체 복사해 주세요');
+            markBackedUp();
+        }
+    }
+
+    function mergeBackup(text) {
+        let obj;
+        try { obj = JSON.parse(text); } catch (e) { showToast('백업 형식이 올바르지 않습니다'); return; }
+        const src = (obj && typeof obj.progress === 'object') ? obj.progress : obj;
+        if (!src || typeof src !== 'object') { showToast('백업 형식이 올바르지 않습니다'); return; }
+        let added = 0;
+        for (const [k, v] of Object.entries(src)) {
+            if (!v || !/^\d{4}-\d{2}-\d{2}_/.test(k)) continue;
+            const key = k.endsWith('_Ps131') ? k.replace(/_Ps131$/, '_Ps129-131') : k;
+            if (!progress[key]) { progress[key] = true; added++; }
+        }
+        saveProgress();
+        closeSheet();
+        renderAll();
+        showToast(added ? `${added}개의 기록을 가져왔습니다` : '새로 추가된 기록이 없습니다');
+    }
+
+    function importFromFile(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => mergeBackup(String(reader.result));
+        reader.readAsText(file);
+        e.target.value = '';
+    }
+
+    function importFromPaste() {
+        const area = document.getElementById('pasteArea');
+        area.value = '';
+        document.getElementById('pasteApplyBtn').style.display = '';
+        document.getElementById('pasteBox').classList.add('open');
+        area.focus();
+    }
+    function closePasteBox() { document.getElementById('pasteBox').classList.remove('open'); }
+
+    function openSheet() {
+        document.getElementById('sheet').classList.add('open');
+        document.getElementById('sheetBackdrop').classList.add('open');
+    }
+    function closeSheet() {
+        closePasteBox();
+        document.getElementById('sheet').classList.remove('open');
+        document.getElementById('sheetBackdrop').classList.remove('open');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // [추가] 앱을 켜 둔 채 날짜가 바뀌면 오늘로 자동 갱신
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        const nowKey = formatDateKey(new Date());
+        if (nowKey !== lastTodayKey) {
+            const wasOnToday = formatDateKey(selectedDate) === lastTodayKey;
+            lastTodayKey = nowKey;
+            if (wasOnToday) { selectedDate = startOfDay(new Date()); calDate = startOfDay(new Date()); }
+        }
+        progress = loadProgress();
+        renderAll();
+    });
+
+    // ───────── 이벤트 연결 ─────────
+    document.getElementById('prevBtn').onclick = () => changePeriod(-1);
+    document.getElementById('nextBtn').onclick = () => changePeriod(1);
+    document.getElementById('todayBtn').onclick = goToday;
+    document.getElementById('viewBtn').onclick = toggleView;
+    document.getElementById('menuBtn').onclick = openSheet;
+    document.getElementById('closeSheetBtn').onclick = closeSheet;
+    document.getElementById('sheetBackdrop').onclick = closeSheet;
+    document.getElementById('exportBtn').onclick = exportFile;
+    document.getElementById('copyBtn').onclick = copyBackup;
+    document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+    document.getElementById('pasteBtn').onclick = importFromPaste;
+    document.getElementById('pasteCancelBtn').onclick = closePasteBox;
+    document.getElementById('pasteApplyBtn').onclick = () => {
+        const text = document.getElementById('pasteArea').value.trim();
+        if (text) mergeBackup(text); else showToast('붙여넣은 내용이 없습니다');
+    };
+    document.getElementById('importFile').addEventListener('change', importFromFile);
+
+    renderAll();
+
+    // [추가] 오프라인 작동용 서비스 워커 (GitHub Pages 등 https 주소에서만)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+    }
 </script>
 </body>
 </html>
