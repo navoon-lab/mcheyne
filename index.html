@@ -35,6 +35,7 @@
             --checked: #26A69A; --checked-bg: #E0F2F1; --partial: #FFA000; --sun: #E53935; --sat: #1E88E5;
             --shadow: 0 10px 40px rgba(0,0,0,0.15);
             --on-checked: #ffffff;
+            --ch-color: var(--primary);
             --title-font: inherit;
         }
         /* 2. 새벽 (다크) */
@@ -56,6 +57,7 @@
         }
         /* 4. 미니멀 (화이트) */
         :root[data-skin="minimal"] {
+            --ch-color: #2563EB;
             --bg: #F2F2F3; --text: #27272A; --strong: #09090B; --muted: #8A8A93; --border: #E4E4E7; --soft: #F4F4F5;
             --hd-bg: #FFFFFF; --hd-text: #09090B; --hd-sub: #71717A; --hd-tile: #F4F4F5; --hd-track: #E4E4E7;
             --acc-month: #D97706; --acc-year: #2563EB; --acc-missed: #DC2626; --acc-ok: #16A34A;
@@ -179,12 +181,33 @@
         .container.cal-month .list-head { margin-bottom: 8px; }
         .container.cal-month .chapter-list { gap: 8px; }
         .chapter-item:active { transform: scale(0.97); }
-        .chapter-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .chapter-book { font-size: 0.82rem; font-weight: 700; color: var(--muted); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chapter-num { font-size: 1.5rem; font-weight: 800; color: var(--strong); letter-spacing: -0.8px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chapter-num small { font-size: 0.8rem; font-weight: 700; margin-left: 2px; color: var(--muted); letter-spacing: 0; }
-        .chapter-num.long { font-size: 1.05rem; letter-spacing: -0.4px; }
-        .chapter-num.xlong { font-size: 0.92rem; letter-spacing: -0.5px; }
+        /* [수정] 체크란 C안: 「누가복음 10장」 한 줄, 이름이 길면 장이 아랫줄로 */
+        .chapter-item { --k: 1; --bk: 1.12rem; --nm: 1.18rem; }
+        .chapter-text {
+            flex: 1; min-width: 0; display: flex; flex-direction: row; flex-wrap: wrap;
+            justify-content: flex-start; align-items: baseline; align-content: center; column-gap: 5px; row-gap: 1px;
+        }
+        .chapter-book {
+            font-size: calc(var(--bk) * var(--bf, 1) * var(--k)); font-weight: 800; color: var(--strong);
+            letter-spacing: -0.3px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+        }
+        .chapter-num {
+            font-size: calc(var(--nm) * var(--nf, 1) * var(--k)); font-weight: 800; color: var(--ch-color);
+            letter-spacing: -0.4px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+        }
+        .chapter-num small { font-size: 0.78em; font-weight: 800; margin-left: 1px; letter-spacing: 0; }
+        /* 글자 수에 따라 단계별 크기: 짧은 이름은 크게, 긴 이름만 칸에 맞게 */
+        .chapter-book.b5 { --bf: 0.92; }
+        .chapter-book.b6 { --bf: 0.8; letter-spacing: -0.6px; }
+        .chapter-book.b7 { --bf: 0.72; letter-spacing: -0.7px; }
+        .chapter-num.n6 { --nf: 0.86; }
+        .chapter-num.n8 { --nf: 0.74; letter-spacing: -0.6px; }
+        .container.cal-month .chapter-item { --k: 0.94; }
+        @media (max-width: 400px) {
+            .chapter-item { --k: 0.93; padding: 0 6px 0 10px; gap: 6px; }
+            .container.cal-month .chapter-item { --k: 0.88; }
+            .check-btn, .container.cal-month .check-btn { width: 30px; height: 30px; border-radius: 9px; }
+        }
         .check-btn {
             width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px;
             border: 2px solid var(--border); background: var(--soft);
@@ -192,12 +215,9 @@
         }
         .check-btn::after { content: '✔'; font-size: 15px; color: var(--border); }
         .container.cal-month .check-btn { width: 32px; height: 32px; border-radius: 10px; }
-        .container.cal-month .chapter-num { font-size: 1.35rem; }
-        .container.cal-month .chapter-num.long { font-size: 1rem; }
-        .container.cal-month .chapter-num.xlong { font-size: 0.88rem; }
 
         .chapter-item.checked { background: var(--checked); border-color: var(--checked); }
-        .chapter-item.checked .chapter-book { color: var(--on-checked); opacity: 0.88; }
+        .chapter-item.checked .chapter-book { color: var(--on-checked); }
         .chapter-item.checked .chapter-num,
         .chapter-item.checked .chapter-num small { color: var(--on-checked); }
         .chapter-item.checked .check-btn { background: var(--on-checked); border-color: var(--on-checked); }
@@ -628,11 +648,13 @@
             li.setAttribute('role', 'checkbox');
             li.setAttribute('aria-checked', isChecked);
             li.onclick = () => toggleCheck(id);
-            const size = num.length > 9 ? 'xlong' : num.length > 6 ? 'long' : '';
+            const bSize = book.length >= 7 ? 'b7' : book.length >= 6 ? 'b6' : book.length >= 5 ? 'b5' : '';
+            const nLen = (num + suf).length;
+            const nSize = nLen >= 8 ? 'n8' : nLen >= 6 ? 'n6' : '';
             li.setAttribute('aria-label', `${book} ${num}${suf}`);
             li.innerHTML = `<div class="chapter-text">
-                    <span class="chapter-book">${book}</span>
-                    <span class="chapter-num ${size}">${num}<small>${suf}</small></span>
+                    <span class="chapter-book ${bSize}">${book}</span>
+                    <span class="chapter-num ${nSize}">${num}<small>${suf}</small></span>
                 </div>
                 <span class="check-btn" aria-hidden="true"></span>`;
             listEl.appendChild(li);
