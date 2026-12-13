@@ -34,6 +34,7 @@
             --primary: #1565C0; --primary-soft: #E3F2FD;
             --checked: #26A69A; --checked-bg: #E0F2F1; --partial: #FFA000; --sun: #E53935; --sat: #1E88E5;
             --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --on-checked: #ffffff;
             --title-font: inherit;
         }
         /* 2. 새벽 (다크) */
@@ -42,7 +43,7 @@
             --hd-bg: #0E1A30; --hd-text: #EEF2F8; --hd-sub: #8EA0BC; --hd-tile: rgba(255,255,255,0.06); --hd-track: rgba(255,255,255,0.12);
             --acc-month: #FCD34D; --acc-year: #7DD3FC; --acc-missed: #FCA5A5; --acc-ok: #86EFAC;
             --primary: #60A5FA; --primary-soft: #1B2F4D;
-            --checked: #34D399; --checked-bg: #0E2D29; --partial: #F59E0B; --sun: #F87171; --sat: #60A5FA;
+            --checked: #34D399; --checked-bg: #0E2D29; --on-checked: #062A22; --partial: #F59E0B; --sun: #F87171; --sat: #60A5FA;
             --shadow: 0 10px 40px rgba(0,0,0,0.6);
         }
         /* 3. 숲 (그린) */
@@ -162,11 +163,12 @@
             list-style: none; padding: 0; margin: 0;
             display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%;
         }
+        /* [수정] 체크란 E안: 왼쪽 책·큰 장 번호, 오른쪽 큰 체크 단추, 체크하면 칸 전체가 채워짐 */
         .chapter-item {
-            display: flex; align-items: center; padding: 0 10px;
-            border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
-            transition: transform 0.1s ease, background 0.1s ease; background: var(--card);
-            height: 56px; box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px;
+            border: 1px solid var(--border); border-radius: 14px; cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease; background: var(--card);
+            height: 60px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); overflow: hidden;
             min-width: 0; user-select: none; -webkit-user-select: none;
         }
         .container.cal-week .chapter-item { height: clamp(56px, calc(11dvh - 20px), 80px); }
@@ -176,22 +178,30 @@
         .container.cal-month .list-container { padding-top: 10px; padding-bottom: 8px; }
         .container.cal-month .list-head { margin-bottom: 8px; }
         .container.cal-month .chapter-list { gap: 8px; }
-        .chapter-item:active { transform: scale(0.97); background: var(--soft); }
-        .checkbox {
-            width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 50%;
-            margin-right: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        .chapter-item:active { transform: scale(0.97); }
+        .chapter-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .chapter-book { font-size: 0.82rem; font-weight: 700; color: var(--muted); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chapter-num { font-size: 1.5rem; font-weight: 800; color: var(--strong); letter-spacing: -0.8px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chapter-num small { font-size: 0.8rem; font-weight: 700; margin-left: 2px; color: var(--muted); letter-spacing: 0; }
+        .chapter-num.long { font-size: 1.05rem; letter-spacing: -0.4px; }
+        .chapter-num.xlong { font-size: 0.92rem; letter-spacing: -0.5px; }
+        .check-btn {
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px;
+            border: 2px solid var(--border); background: var(--soft);
+            display: flex; align-items: center; justify-content: center;
         }
-        .chapter-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-        .chapter-book { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chapter-ch { font-size: 1rem; font-weight: 700; color: var(--strong); letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chapter-ch.long { font-size: 0.86rem; }
-        .chapter-ch.xlong { font-size: 0.78rem; letter-spacing: -0.5px; }
+        .check-btn::after { content: '✔'; font-size: 15px; color: var(--border); }
+        .container.cal-month .check-btn { width: 32px; height: 32px; border-radius: 10px; }
+        .container.cal-month .chapter-num { font-size: 1.35rem; }
+        .container.cal-month .chapter-num.long { font-size: 1rem; }
+        .container.cal-month .chapter-num.xlong { font-size: 0.88rem; }
 
-        .chapter-item.checked { background-color: var(--checked-bg); border-color: var(--checked); box-shadow: inset 0 0 0 1px var(--checked); }
-        .chapter-item.checked .checkbox { background: var(--checked); border-color: var(--checked); }
-        .chapter-item.checked .checkbox::after { content: '✔'; color: white; font-size: 13px; }
-        .chapter-item.checked .chapter-book { color: var(--checked); opacity: 0.8; }
-        .chapter-item.checked .chapter-ch { color: var(--checked); text-decoration: line-through; opacity: 0.9; }
+        .chapter-item.checked { background: var(--checked); border-color: var(--checked); }
+        .chapter-item.checked .chapter-book { color: var(--on-checked); opacity: 0.88; }
+        .chapter-item.checked .chapter-num,
+        .chapter-item.checked .chapter-num small { color: var(--on-checked); }
+        .chapter-item.checked .check-btn { background: var(--on-checked); border-color: var(--on-checked); }
+        .chapter-item.checked .check-btn::after { color: var(--checked); font-size: 16px; }
 
         .done-banner {
             margin-top: 10px; text-align: center; font-size: 0.86rem; font-weight: 700;
@@ -548,12 +558,12 @@
         const rest = parts.slice(1).join(' ');
         const book = bookMap[abbr] || abbr;
         const unit = abbr === 'Ps' ? '편' : '장';
-        let ch, m;
-        if ((m = rest.match(/^(\d+):(\d+)-(\d+):(\d+)$/))) ch = `${m[1]}:${m[2]}–${m[3]}:${m[4]}`;   // 11:1–12:20
-        else if ((m = rest.match(/^(\d+):(\d+)-(\d+)$/))) ch = `${m[1]}${unit} ${m[2]}–${m[3]}절`;      // 119편 1–24절
-        else if ((m = rest.match(/^(\d+)-(\d+)$/))) ch = `${m[1]}–${m[2]}${unit}`;                     // 9–10장
-        else ch = `${rest}${unit}`;                                                                    // 1장
-        return { book, ch };
+        let ch, num, suf = unit, m;
+        if ((m = rest.match(/^(\d+):(\d+)-(\d+):(\d+)$/))) { ch = num = `${m[1]}:${m[2]}–${m[3]}:${m[4]}`; suf = ''; }   // 11:1–12:20
+        else if ((m = rest.match(/^(\d+):(\d+)-(\d+)$/))) { ch = `${m[1]}${unit} ${m[2]}–${m[3]}절`; num = `${m[1]}:${m[2]}–${m[3]}`; suf = ''; } // 119:1–24
+        else if ((m = rest.match(/^(\d+)-(\d+)$/))) { num = `${m[1]}–${m[2]}`; ch = num + unit; }   // 9–10장
+        else { num = rest; ch = rest + unit; }                                                        // 1장
+        return { book, ch, num, suf };
     }
 
     function itemId(dateKey, raw) { return `${dateKey}_${raw.replace(/\s/g, '')}`; }
@@ -612,17 +622,19 @@
             const id = itemId(dateKey, raw);
             const isChecked = !!progress[id];
             if (isChecked) done++;
-            const { book, ch } = formatRef(raw);
+            const { book, num, suf } = formatRef(raw);
             const li = document.createElement('li');
             li.className = `chapter-item ${isChecked ? 'checked' : ''}`;
             li.setAttribute('role', 'checkbox');
             li.setAttribute('aria-checked', isChecked);
             li.onclick = () => toggleCheck(id);
-            li.innerHTML = `<div class="checkbox"></div>
-                <div class="chapter-text">
+            const size = num.length > 9 ? 'xlong' : num.length > 6 ? 'long' : '';
+            li.setAttribute('aria-label', `${book} ${num}${suf}`);
+            li.innerHTML = `<div class="chapter-text">
                     <span class="chapter-book">${book}</span>
-                    <span class="chapter-ch ${ch.length >= 12 ? 'xlong' : ch.length > 9 ? 'long' : ''}">${ch}</span>
-                </div>`;
+                    <span class="chapter-num ${size}">${num}<small>${suf}</small></span>
+                </div>
+                <span class="check-btn" aria-hidden="true"></span>`;
             listEl.appendChild(li);
         });
 
