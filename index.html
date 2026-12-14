@@ -330,6 +330,29 @@
         .paste-box .row { display: flex; gap: 8px; margin-top: 6px; }
         .paste-box .row button { flex: 1; text-align: center; margin: 0; }
 
+        /* [추가] 읽기 플랜 선택 (1~5독) */
+        .plan-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 8px; }
+        .plan-opt {
+            border: 1.5px solid var(--border); background: var(--card); color: var(--strong);
+            border-radius: 12px; padding: 9px 0 8px; font-family: inherit; cursor: pointer; text-align: center;
+        }
+        .plan-opt b { display: block; font-size: 1.05rem; font-weight: 800; }
+        .plan-opt small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+        .plan-opt.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+        .plan-opt.pick { box-shadow: 0 0 0 2px var(--primary); }
+        .plan-opt:disabled { opacity: 0.35; cursor: default; }
+        .plan-info {
+            font-size: 0.8rem; line-height: 1.55; color: var(--text); background: var(--soft);
+            border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: none;
+        }
+        .plan-info.show { display: block; }
+        .plan-info b { color: var(--primary); }
+        .plan-hist { font-size: 0.75rem; color: var(--muted); margin: 0 2px 4px; line-height: 1.5; }
+        .empty-day {
+            grid-column: 1 / -1; text-align: center; font-size: 0.88rem; color: var(--muted);
+            background: var(--soft); border-radius: 12px; padding: 18px 12px; line-height: 1.5;
+        }
+
         /* [추가] 디자인 선택 */
         .skin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 4px; }
         .skin-opt { border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; text-align: center; }
@@ -437,7 +460,13 @@
 
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
     <div class="sheet" id="sheet" role="dialog" aria-label="설정">
-        <h2>디자인</h2>
+        <h2>읽기 플랜</h2>
+        <p class="sheet-desc" id="planDesc">1년에 성경을 몇 번 읽을지 고르세요. 바꾸면 지금까지 읽기표대로 진행한 분량은 그대로 두고, 남은 분량을 연말까지 고르게 나눕니다.</p>
+        <div class="plan-grid" id="planGrid"></div>
+        <div class="plan-info" id="planInfo"></div>
+        <button class="sheet-btn apply" id="planApplyBtn" style="display:none;text-align:center"></button>
+        <p class="plan-hist" id="planHist"></p>
+        <h2 class="sec">디자인</h2>
         <p class="sheet-desc">마음에 드는 디자인을 누르면 바로 바뀝니다.</p>
         <div class="skin-grid" id="skinGrid"></div>
         <h2 class="sec">기록 백업</h2>
@@ -501,7 +530,6 @@
     const STORAGE_KEY = 'mcheyne_progress_v3';   // 기존 기록 그대로 이어서 사용
     const BACKUP_KEY = 'mcheyne_last_backup';
     const VIEW_KEY = 'mcheyne_cal_view';
-    const PER_DAY = 8;
 
     const mcheyneData = COMPRESSED_DATA.split('|').map(day => day.split(','));
 
@@ -596,12 +624,91 @@
     function daysInYear(y) { return (new Date(y, 1, 29).getMonth() === 1) ? 366 : 365; }
     function isSameDay(a, b) { return formatDateKey(a) === formatDateKey(b); }
 
+    // ───────── 읽기 플랜 (1~5독) ─────────
+    // 맥체인 1독 = 365일 × 하루 4본문 = 1,460항목. N독이면 1년에 N×1,460항목을 읽음.
+    // 플랜을 바꾸면 그날까지 읽기표가 배정한 분량은 그대로 두고, 남은 분량을 연말까지 고르게 나눔.
+    // 윤년의 2월 29일은 본문을 배정하지 않는 '여유일' (밀린 읽기를 채우는 날)
+    const PLAN_KEY = 'mcheyne_plan';
+    const DEFAULT_PASSES = 2;
+    const ITEMS_PER_PASS = 365 * 4;
+    let plan = loadPlan();
+    let scheduleCache = {};
+
+    function loadPlan() {
+        try {
+            const p = JSON.parse(storageGet(PLAN_KEY) || 'null');
+            if (p && Array.isArray(p.changes)) {
+                p.changes = p.changes.filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.from) && c.passes >= 1 && c.passes <= 5)
+                    .sort((a, b) => a.from < b.from ? -1 : 1);
+                return p;
+            }
+        } catch (e) {}
+        return { changes: [] };
+    }
+    function savePlan() { storageSet(PLAN_KEY, JSON.stringify(plan)); scheduleCache = {}; }
+
+    function passesAt(dateKey) {
+        let n = DEFAULT_PASSES;
+        for (const c of plan.changes) if (c.from <= dateKey) n = c.passes;
+        return n;
+    }
+    function isLeapDay(d) { return d.getMonth() === 1 && d.getDate() === 29; }
+
+    // 한 해의 일정: 읽는 날(2/29 제외) 순서대로 '누적 항목 수'를 계산
+    function yearSchedule(y) {
+        if (scheduleCache[y]) return scheduleCache[y];
+        const days = [];
+        for (let d = new Date(y, 0, 1); d.getFullYear() === y; d = new Date(y, d.getMonth(), d.getDate() + 1)) {
+            if (!isLeapDay(d)) days.push(formatDateKey(d));
+        }
+        const C = days.length;                         // 항상 365
+        const pos = {}; days.forEach((k, i) => pos[k] = i);
+        const starts = [{ i: 0, passes: passesAt(`${y}-01-01`) }];
+        for (const c of plan.changes) {
+            if (!c.from.startsWith(y + '-') || c.from <= `${y}-01-01`) continue;
+            const i = days.findIndex(k => k >= c.from);
+            if (i < 0) continue;
+            if (starts[starts.length - 1].i === i) starts[starts.length - 1].passes = c.passes;
+            else starts.push({ i, passes: c.passes });
+        }
+        const cum = new Array(C + 1).fill(0);
+        starts.forEach((s, n) => {
+            const a = s.i, b = n + 1 < starts.length ? starts[n + 1].i : C;
+            const P = cum[a];
+            const R = Math.max(0, s.passes * ITEMS_PER_PASS - P);
+            const L = C - a;
+            // 가능하면 맥체인 하루치(4본문) 단위로, 아니면 본문 단위로 나눔
+            const whole = P % 4 === 0 && R % 4 === 0 && R / 4 >= L;
+            for (let j = 0; j < b - a; j++) {
+                const add = whole ? Math.round((R / 4) * (j + 1) / L) * 4 : Math.round(R * (j + 1) / L);
+                cum[a + j + 1] = P + add;
+            }
+        });
+        return (scheduleCache[y] = { days, pos, cum, starts });
+    }
+
+    // 날짜의 배정 범위 [시작 항목, 끝 항목)
+    function dayRange(date) {
+        if (isLeapDay(date)) return null;
+        const s = yearSchedule(date.getFullYear());
+        const i = s.pos[formatDateKey(date)];
+        return [s.cum[i], s.cum[i + 1]];
+    }
+
     // ───────── 읽기표 ─────────
     function getReadings(date) {
-        const doy = getDayOfYear(date);
-        const idx1 = ((doy - 1) * 2) % 365;
-        const idx2 = (idx1 + 1) % 365;
-        return sortChapters([...mcheyneData[idx1], ...mcheyneData[idx2]]);
+        const r = dayRange(date);
+        if (!r) return [];
+        const list = [], seen = {};
+        for (let g = r[0]; g < r[1]; g++) {
+            const day = Math.floor(g / 4) % 365, col = g % 4;
+            let raw = mcheyneData[day][col];
+            // 같은 날 같은 본문이 두 번 나오면 구분 (많이 읽는 플랜 대비)
+            seen[raw] = (seen[raw] || 0) + 1;
+            if (seen[raw] > 1) raw += '#' + seen[raw];
+            list.push(raw);
+        }
+        return sortChapters(list);
     }
 
     function sortChapters(chapters) {
@@ -615,7 +722,7 @@
 
     // [버그수정] 절 범위에는 '장'을 붙이지 않음, 시편은 '편'
     function formatRef(raw) {
-        const parts = raw.trim().split(' ');
+        const parts = raw.replace(/#\d+$/, '').trim().split(' ');
         const abbr = parts[0];
         const rest = parts.slice(1).join(' ');
         const book = bookMap[abbr] || abbr;
@@ -637,7 +744,7 @@
             if (!progress[k]) continue;
             const dk = k.split('_')[0];
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
-            counts[dk] = Math.min(PER_DAY, (counts[dk] || 0) + 1);
+            counts[dk] = (counts[dk] || 0) + 1;
         }
         return counts;
     }
@@ -665,7 +772,7 @@
             dayEl.appendChild(tag);
         }
         document.getElementById('hdSub').textContent =
-            `맥체인 성경읽기 · ${d.getFullYear()}년 · 1년 2독`;
+            `맥체인 성경읽기 · ${d.getFullYear()}년 · 1년 ${passesAt(formatDateKey(d))}독`;
     }
 
     function renderList() {
@@ -702,10 +809,15 @@
             listEl.appendChild(li);
         });
 
+        if (!readings.length) {
+            listEl.innerHTML = `<li class="empty-day">${isLeapDay(selectedDate)
+                ? '2월 29일은 정해진 본문이 없는 여유일입니다.<br>밀린 읽기를 채우시는 날로 쓰세요.'
+                : '이날은 플랜상 배정된 본문이 없습니다.'}</li>`;
+        }
         const countEl = document.getElementById('dayCount');
         countEl.textContent = `${done} / ${readings.length}`;
-        countEl.classList.toggle('done', done === readings.length);
-        document.getElementById('doneBanner').classList.toggle('show', done === readings.length);
+        countEl.classList.toggle('done', readings.length > 0 && done === readings.length);
+        document.getElementById('doneBanner').classList.toggle('show', readings.length > 0 && done === readings.length);
 
         // [추가] 밀린 날을 보는 중이면 다음 밀린 날로 넘어가는 버튼
         const nextBtn = document.getElementById('nextMissedBtn');
@@ -734,7 +846,8 @@
         const after = before + (progress[id] ? 1 : -1);
         // [추가] 진동 피드백 (안드로이드)
         try {
-            if (navigator.vibrate) navigator.vibrate(after === PER_DAY && progress[id] ? [15, 60, 30] : 10);
+            const total = getReadings(selectedDate).length;
+            if (navigator.vibrate) navigator.vibrate(after === total && progress[id] ? [15, 60, 30] : 10);
         } catch (e) {}
         renderAll();
     }
@@ -744,16 +857,21 @@
         const month = selectedDate.getMonth();
         let checkedYear = 0, checkedMonth = 0;
 
+        const sch = yearSchedule(year);
         for (const [dk, n] of Object.entries(counts)) {
             const d = parseDateKey(dk);
             if (d.getFullYear() === year) {
-                checkedYear += n;
-                if (d.getMonth() === month) checkedMonth += n;
+                const r = dayRange(d);
+                const c = Math.min(n, r ? r[1] - r[0] : 0);
+                checkedYear += c;
+                if (d.getMonth() === month) checkedMonth += c;
             }
         }
-        const pctYear = Math.min(100, (checkedYear / (daysInYear(year) * PER_DAY)) * 100).toFixed(1);
-        const dim = new Date(year, month + 1, 0).getDate();
-        const pctMonth = Math.min(100, (checkedMonth / (dim * PER_DAY)) * 100).toFixed(1);
+        const yearTotal = sch.cum[sch.cum.length - 1] || 1;
+        let monthTotal = 0;
+        sch.days.forEach((k, i) => { if (parseDateKey(k).getMonth() === month) monthTotal += sch.cum[i + 1] - sch.cum[i]; });
+        const pctYear = Math.min(100, (checkedYear / yearTotal) * 100).toFixed(1);
+        const pctMonth = Math.min(100, (checkedMonth / (monthTotal || 1)) * 100).toFixed(1);
 
         const thisYear = new Date().getFullYear();
         const thisMonth = new Date().getMonth();
@@ -902,18 +1020,19 @@
             if (dow === 0) el.classList.add('sun');
             if (dow === 6) el.classList.add('sat');
             if (refMonth !== -1 && d.getMonth() !== refMonth) el.classList.add('other-month');
-            if (n >= PER_DAY) el.classList.add('full');
+            const total = getReadings(d).length;
+            if (total > 0 && n >= total) el.classList.add('full');
             if (dKey === todayKey) el.classList.add('today');
             if (dKey === selectedKey) el.classList.add('selected');
             el.textContent = d.getDate();
             const isMissedEmpty = n === 0 && missedCache.some(m => m.key === dKey);
             if (isMissedEmpty) el.classList.add('missed');
-            if ((n > 0 && n < PER_DAY) || isMissedEmpty) {
+            if ((n > 0 && n < total) || isMissedEmpty) {
                 const dot = document.createElement('i');
                 dot.className = 'dot';
                 el.appendChild(dot);
             }
-            el.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일, ${n}/${PER_DAY} 읽음`);
+            el.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일, ${Math.min(n, total)}/${total} 읽음`);
             // [버그수정] 날짜를 누르면 진행률까지 함께 갱신
             el.onclick = () => { selectedDate = d; calDate = d; renderAll(); };
             grid.appendChild(el);
@@ -949,6 +1068,7 @@
         return JSON.stringify({
             app: 'mcheyne-2x', version: 3, dataVersion: DATA_VERSION,
             exportedAt: new Date().toISOString(),
+            plan,
             progress
         });
     }
@@ -1012,10 +1132,17 @@
             const key = k.endsWith('_Ps131') ? k.replace(/_Ps131$/, '_Ps129-131') : k;
             if (!progress[key]) { progress[key] = true; added++; }
         }
+        // 이 기기에 플랜 변경 기록이 없으면 백업의 플랜을 그대로 가져옴 (새 휴대폰 등)
+        let planNote = '';
+        if (obj && obj.plan && Array.isArray(obj.plan.changes) && obj.plan.changes.length && !plan.changes.length) {
+            plan = { changes: obj.plan.changes };
+            savePlan(); plan = loadPlan();
+            planNote = ' · 읽기 플랜도 가져왔습니다';
+        }
         saveProgress();
         closeSheet();
         renderAll();
-        showToast(added ? `${added}개의 기록을 가져왔습니다` : '새로 추가된 기록이 없습니다');
+        showToast((added ? `${added}개의 기록을 가져왔습니다` : '새로 추가된 기록이 없습니다') + planNote);
     }
 
     function importFromFile(e) {
@@ -1037,6 +1164,8 @@
     function closePasteBox() { document.getElementById('pasteBox').classList.remove('open'); }
 
     function openSheet() {
+        planPick = null;
+        renderPlan();
         document.getElementById('sheet').classList.add('open');
         document.getElementById('sheetBackdrop').classList.add('open');
     }
@@ -1045,6 +1174,84 @@
         document.getElementById('missedSheet').classList.remove('open');
         document.getElementById('sheet').classList.remove('open');
         document.getElementById('sheetBackdrop').classList.remove('open');
+    }
+
+    // ───────── 읽기 플랜 선택 ─────────
+    let planPick = null;
+
+    // 바꾸면 언제부터 적용되는지: 오늘 이미 체크한 게 있으면 내일부터
+    function planSwitchDate() {
+        const today = startOfDay(new Date());
+        const tk = formatDateKey(today);
+        const checkedToday = getReadings(today).some(r => progress[itemId(tk, r)]);
+        let d = checkedToday ? new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) : today;
+        if (isLeapDay(d)) d = new Date(d.getFullYear(), 2, 1);
+        return d;
+    }
+
+    function planPreview(n) {
+        const d = planSwitchDate();
+        const y = d.getFullYear();
+        const s = yearSchedule(y);
+        const i = s.pos[formatDateKey(d)];
+        const P = s.cum[i];
+        const L = s.days.length - i;
+        const R = n * ITEMS_PER_PASS - P;
+        return { d, P, L, R, ok: R > 0, perDay: R / L, sameYearEnd: d.getMonth() === 0 && d.getDate() === 1 };
+    }
+
+    function renderPlan() {
+        const cur = passesAt(formatDateKey(planSwitchDate()));
+        document.getElementById('planGrid').innerHTML = [1, 2, 3, 4, 5].map(n => {
+            const pv = planPreview(n);
+            const label = n === cur ? '사용 중' : pv.ok ? `하루 ${Math.round(pv.perDay)}개` : '이미 지남';
+            return `<button class="plan-opt ${n === cur ? 'on' : ''} ${planPick === n ? 'pick' : ''}" type="button"
+                data-n="${n}" ${(!pv.ok && n !== cur) ? 'disabled' : ''}><b>${n}독</b><small>${label}</small></button>`;
+        }).join('');
+        document.querySelectorAll('.plan-opt').forEach(b => b.onclick = () => {
+            const n = +b.dataset.n;
+            planPick = (n === cur) ? null : n;
+            renderPlan();
+        });
+
+        const info = document.getElementById('planInfo');
+        const btn = document.getElementById('planApplyBtn');
+        if (planPick) {
+            const pv = planPreview(planPick);
+            const doneP = (pv.P / ITEMS_PER_PASS).toFixed(2).replace(/\.?0+$/, '');
+            const when = isSameDay(pv.d, new Date()) ? '오늘' : `${pv.d.getMonth() + 1}월 ${pv.d.getDate()}일(내일)`;
+            info.innerHTML = `<b>${when}부터 ${planPick}독 플랜</b>으로 바꿉니다.<br>`
+                + `지금까지 배정된 분량: ${pv.P.toLocaleString()}개 (약 ${doneP}독)<br>`
+                + `남은 분량 ${pv.R.toLocaleString()}개를 ${pv.L}일 동안 · <b>하루 약 ${pv.perDay.toFixed(1)}개</b><br>`
+                + `지난 날짜의 본문과 체크 기록은 바뀌지 않습니다.`;
+            info.classList.add('show');
+            btn.textContent = `${planPick}독 플랜 적용하기`;
+            btn.style.display = 'block';
+        } else {
+            info.classList.remove('show');
+            btn.style.display = 'none';
+        }
+
+        const y = new Date().getFullYear();
+        const hist = plan.changes.filter(c => c.from.startsWith(y + '-'))
+            .map(c => { const d = parseDateKey(c.from); return `${d.getMonth() + 1}월 ${d.getDate()}일부터 ${c.passes}독`; });
+        document.getElementById('planHist').textContent = hist.length
+            ? `올해 변경 기록: 1월 1일 ${passesAt(`${y}-01-01`)}독 → ` + hist.join(' → ')
+            : `올해는 1월 1일부터 ${passesAt(`${y}-01-01`)}독 플랜입니다.`;
+    }
+
+    function applyPlan() {
+        if (!planPick) return;
+        const d = planSwitchDate();
+        const key = formatDateKey(d);
+        plan.changes = plan.changes.filter(c => c.from < key);
+        plan.changes.push({ from: key, passes: planPick });
+        savePlan();
+        const n = planPick;
+        planPick = null;
+        renderPlan();
+        renderAll();
+        showToast(`${isSameDay(d, new Date()) ? '오늘' : '내일'}부터 ${n}독 플랜으로 바뀌었습니다`);
     }
 
     // ───────── 디자인(스킨) ─────────
@@ -1108,6 +1315,7 @@
     document.getElementById('viewBtn').onclick = toggleView;
     document.getElementById('menuBtn').onclick = openSheet;
     document.getElementById('closeSheetBtn').onclick = closeSheet;
+    document.getElementById('planApplyBtn').onclick = applyPlan;
     document.getElementById('closeMissedBtn').onclick = closeSheet;
     document.getElementById('paceStr').onclick = () => { if (missedCache.length) openMissed(); };
     document.getElementById('sheetBackdrop').onclick = closeSheet;
