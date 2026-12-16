@@ -330,6 +330,17 @@
         .paste-box .row { display: flex; gap: 8px; margin-top: 6px; }
         .paste-box .row button { flex: 1; text-align: center; margin: 0; }
 
+        /* [추가] 기기 연동 */
+        .sync-box { background: var(--soft); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; font-size: 0.82rem; line-height: 1.55; color: var(--text); }
+        .sync-box b { color: var(--strong); }
+        .sync-box .ok { color: var(--checked); font-weight: 700; }
+        .sync-box .err { color: var(--sun); font-weight: 600; }
+        .menu-btn .sync-dot {
+            position: absolute; bottom: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%;
+            background: #69F0AE; border: 1.5px solid var(--hd-bg); display: none;
+        }
+        .menu-btn.synced .sync-dot { display: block; }
+
         /* [추가] 읽기 플랜 선택 (1~5독) */
         .plan-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 8px; }
         .plan-opt {
@@ -405,7 +416,7 @@
                 <div class="hd-sub" id="hdSub">맥체인 성경읽기 · 1년 2독</div>
                 <div class="hd-day" id="currentDayStr"></div>
             </div>
-            <button class="menu-btn" id="menuBtn" aria-label="메뉴">⋯<span class="alert-dot"></span></button>
+            <button class="menu-btn" id="menuBtn" aria-label="메뉴">⋯<span class="alert-dot"></span><span class="sync-dot"></span></button>
         </div>
         <div class="hd-stats">
             <div class="stat month">
@@ -460,7 +471,11 @@
 
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
     <div class="sheet" id="sheet" role="dialog" aria-label="설정">
-        <h2>읽기 플랜</h2>
+        <h2>기기 연동</h2>
+        <p class="sheet-desc">구글 계정으로 로그인하면 휴대폰·태블릿·PC의 읽기 기록과 플랜이 자동으로 맞춰집니다.</p>
+        <div class="sync-box" id="syncBox"></div>
+        <button class="sheet-btn apply" id="syncBtn" style="text-align:center"></button>
+        <h2 class="sec">읽기 플랜</h2>
         <p class="sheet-desc" id="planDesc">1년에 성경을 몇 번 읽을지 고르세요. 바꾸면 지금까지 읽기표대로 진행한 분량은 그대로 두고, 남은 분량을 연말까지 고르게 나눕니다.</p>
         <div class="plan-grid" id="planGrid"></div>
         <div class="plan-info" id="planInfo"></div>
@@ -841,6 +856,7 @@
         if (progress[id]) delete progress[id];   // [정리] false를 남기지 않고 삭제
         else progress[id] = true;
         saveProgress();
+        syncMark(id);
 
         const after = before + (progress[id] ? 1 : -1);
         // [추가] 진동 피드백 (안드로이드)
@@ -1129,13 +1145,13 @@
         for (const [k, v] of Object.entries(incoming)) {
             if (!v || !/^\d{4}-\d{2}-\d{2}_/.test(k)) continue;
             const key = k.endsWith('_Ps131') ? k.replace(/_Ps131$/, '_Ps129-131') : k;
-            if (!progress[key]) { progress[key] = true; added++; }
+            if (!progress[key]) { progress[key] = true; added++; syncMark(key, true); }
         }
         // 이 기기에 플랜 변경 기록이 없으면 백업의 플랜을 그대로 가져옴 (새 휴대폰 등)
         let planNote = '';
         if (obj && obj.plan && Array.isArray(obj.plan.changes) && obj.plan.changes.length && !plan.changes.length) {
             plan = { changes: obj.plan.changes };
-            savePlan(); plan = loadPlan();
+            savePlan(); plan = loadPlan(); syncPlanChanged();
             planNote = ' · 읽기 플랜도 가져왔습니다';
         }
         saveProgress();
@@ -1163,6 +1179,7 @@
     function closePasteBox() { document.getElementById('pasteBox').classList.remove('open'); }
 
     function openSheet() {
+        renderSync();
         planPick = null;
         renderPlan();
         document.getElementById('sheet').classList.add('open');
@@ -1246,6 +1263,7 @@
         plan.changes = plan.changes.filter(c => c.from < key);
         plan.changes.push({ from: key, passes: planPick });
         savePlan();
+        syncPlanChanged();
         const n = planPick;
         planPick = null;
         renderPlan();
@@ -1285,6 +1303,196 @@
         document.querySelectorAll('.skin-opt').forEach(b => b.onclick = () => applySkin(b.dataset.skin));
     }
 
+    // ───────── 기기 연동 (Firebase: 구글 로그인 + Firestore) ─────────
+    // 저장 구조: users/{uid}/years/{연도} = { checks: { 기록ID: { v: 체크여부, t: 바꾼 시각 } } }
+    //           users/{uid}/meta/settings = { plan: { changes }, planT: 바꾼 시각 }
+    // 같은 본문을 두 기기에서 다르게 바꾸면 나중에 바꾼 쪽을 따름. 체크 해제도 시각과 함께 저장.
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBURSu7qxW4gZew-OgCQ1u6vPC7Hbvg1Tw",
+        authDomain: "mcheyne-897da.firebaseapp.com",
+        projectId: "mcheyne-897da",
+        storageBucket: "mcheyne-897da.firebasestorage.app",
+        messagingSenderId: "616493953680",
+        appId: "1:616493953680:web:271cb600173f3a8e419e15"
+    };
+    const SYNC_ON_KEY = 'mcheyne_sync_on';
+    const SYNC_META_KEY = 'mcheyne_sync_meta';
+    let syncMeta = (() => { try { return JSON.parse(storageGet(SYNC_META_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+    let planT = +(storageGet('mcheyne_plan_t') || 0);
+    const sync = { mod: null, user: null, state: 'off', err: '', last: null, subs: {}, loading: null };
+
+    let metaTimer;
+    function saveSyncMeta() {
+        clearTimeout(metaTimer);
+        metaTimer = setTimeout(() => storageSet(SYNC_META_KEY, JSON.stringify(syncMeta)), 300);
+    }
+    function syncPath(y) { return `users/${sync.user.uid}/years/${y}`; }
+
+    // 체크를 바꿀 때마다 시각을 남기고, 로그인 중이면 바로 올림
+    function syncMark(id, quiet) {
+        syncMeta[id] = Date.now();
+        saveSyncMeta();
+        if (!sync.user || !sync.mod) return;
+        const y = id.slice(0, 4);
+        watchYear(y);
+        sync.mod.save(syncPath(y), { checks: { [id]: { v: !!progress[id], t: syncMeta[id] } } })
+            .then(() => { sync.last = new Date(); if (!quiet) renderSyncIfOpen(); })
+            .catch(syncError);
+    }
+    function syncPlanChanged() {
+        planT = Date.now();
+        storageSet('mcheyne_plan_t', String(planT));
+        if (sync.user && sync.mod) {
+            sync.mod.save(`users/${sync.user.uid}/meta/settings`, { plan: { changes: plan.changes }, planT })
+                .catch(syncError);
+        }
+    }
+
+    // 서버 기록과 이 기기 기록을 맞춤: 더 나중에 바뀐 쪽을 따르고, 서버에 없는 것은 올림
+    function reconcileYear(y, remote) {
+        remote = remote || {};
+        let changed = false;
+        for (const [id, r] of Object.entries(remote)) {
+            if (!r || typeof r.t !== 'number') continue;
+            if (r.t > (syncMeta[id] || 0)) {
+                if (r.v) progress[id] = true; else delete progress[id];
+                syncMeta[id] = r.t;
+                changed = true;
+            }
+        }
+        const push = {};
+        const ids = new Set([...Object.keys(progress), ...Object.keys(syncMeta)].filter(id => id.startsWith(y + '-')));
+        for (const id of ids) {
+            const lt = syncMeta[id] || 0, r = remote[id], v = !!progress[id];
+            if (!r) { if (v || lt) { push[id] = { v, t: lt || 1 }; syncMeta[id] = lt || 1; } }
+            else if (lt > r.t) push[id] = { v, t: lt };
+        }
+        saveSyncMeta();
+        if (Object.keys(push).length) sync.mod.save(syncPath(y), { checks: push }).catch(syncError);
+        sync.last = new Date();
+        if (changed) {
+            saveProgress();
+            renderAll();
+        }
+        renderSyncIfOpen();
+        return changed;
+    }
+    function reconcileSettings(remote) {
+        const rt = remote && typeof remote.planT === 'number' ? remote.planT : 0;
+        if (rt > planT && remote.plan && Array.isArray(remote.plan.changes)) {
+            plan = { changes: remote.plan.changes };
+            savePlan(); plan = loadPlan();
+            planT = rt; storageSet('mcheyne_plan_t', String(planT));
+            renderAll();
+        } else if (planT > rt || (!remote && plan.changes.length)) {
+            sync.mod.save(`users/${sync.user.uid}/meta/settings`, { plan: { changes: plan.changes }, planT: planT || 1 })
+                .catch(syncError);
+        }
+    }
+
+    function watchYear(y) {
+        y = String(y);
+        if (!sync.user || !sync.mod || sync.subs[y]) return;
+        let first = true;
+        sync.subs[y] = sync.mod.watch(syncPath(y), data => {
+            const changed = reconcileYear(y, data && data.checks);
+            if (changed && !first) showToast('다른 기기의 읽기 기록을 받아왔습니다');
+            first = false;
+        }, syncError);
+    }
+    function startWatching() {
+        const years = new Set([String(new Date().getFullYear())]);
+        Object.keys(progress).forEach(k => years.add(k.slice(0, 4)));
+        years.forEach(watchYear);
+        sync.subs.settings = sync.mod.watch(`users/${sync.user.uid}/meta/settings`, reconcileSettings, syncError);
+    }
+    function stopWatching() {
+        Object.values(sync.subs).forEach(u => { try { u(); } catch (e) {} });
+        sync.subs = {};
+    }
+
+    function syncError(e) {
+        const code = (e && e.code) || '';
+        sync.state = sync.user ? 'on' : 'off';
+        sync.err = code === 'permission-denied' ? 'Firestore 보안 규칙이 막고 있습니다. 규칙 게시 여부를 확인해 주세요.'
+            : code === 'auth/unauthorized-domain' ? 'Firebase의 승인된 도메인에 navoon-lab.github.io를 추가해 주세요.'
+            : code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? '로그인 창이 닫혔습니다. 다시 시도해 주세요.'
+            : code === 'auth/network-request-failed' ? '인터넷 연결을 확인해 주세요.'
+            : `연동 중 문제가 생겼습니다 (${code || (e && e.message) || '알 수 없음'})`;
+        renderSyncIfOpen();
+        updateSyncDot();
+    }
+
+    // 연동 모듈은 필요할 때만 불러옴 (오프라인이어도 앱은 그대로 작동)
+    function loadSyncModule() {
+        if (sync.mod) return Promise.resolve(sync.mod);
+        if (sync.loading) return sync.loading;
+        sync.loading = import('./firebase-sync.js').then(m => {
+            m.init(FIREBASE_CONFIG);
+            sync.mod = m;
+            m.onAuth(user => {
+                const was = sync.user && sync.user.uid;
+                sync.user = user;
+                sync.state = user ? 'on' : 'off';
+                if (user) {
+                    storageSet(SYNC_ON_KEY, '1');
+                    sync.err = '';
+                    if (was !== user.uid) { stopWatching(); startWatching(); }
+                } else {
+                    stopWatching();
+                }
+                renderSyncIfOpen();
+                updateSyncDot();
+            });
+            return m;
+        }).catch(e => {
+            sync.loading = null;
+            sync.state = 'off';
+            sync.err = location.protocol === 'https:' || location.hostname === 'localhost'
+                ? '연동 기능을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'
+                : '연동은 설치한 앱(GitHub 주소)에서만 쓸 수 있습니다.';
+            renderSyncIfOpen();
+            throw e;
+        });
+        return sync.loading;
+    }
+
+    async function syncButton() {
+        if (sync.user) {
+            await sync.mod.signOut();
+            storageSet(SYNC_ON_KEY, '');
+            showToast('이 기기의 연동을 껐습니다. 기록은 그대로 남아 있습니다');
+            return;
+        }
+        sync.state = 'loading'; sync.err = ''; renderSync();
+        try {
+            const m = await loadSyncModule();
+            await m.signIn();
+        } catch (e) { if (sync.mod) syncError(e); }
+    }
+
+    function renderSync() {
+        const box = document.getElementById('syncBox');
+        const btn = document.getElementById('syncBtn');
+        const t = sync.last ? sync.last.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) : '';
+        if (sync.user) {
+            box.innerHTML = `<span class="ok">✓ 연동 중</span> · <b>${escapeHtml(sync.user.email || sync.user.name || '')}</b>`
+                + (t ? `<br>마지막으로 맞춘 시각: ${t}` : '<br>기록을 맞추는 중입니다…')
+                + (sync.err ? `<br><span class="err">${escapeHtml(sync.err)}</span>` : '');
+            btn.textContent = '이 기기에서 연동 끄기 (로그아웃)';
+        } else if (sync.state === 'loading') {
+            box.innerHTML = '연결하는 중입니다…';
+            btn.textContent = '연결하는 중…';
+        } else {
+            box.innerHTML = '연동이 꺼져 있습니다. 쓰시는 기기마다 같은 구글 계정으로 한 번씩 로그인해 주세요.'
+                + (sync.err ? `<br><span class="err">${escapeHtml(sync.err)}</span>` : '');
+            btn.textContent = 'Google 계정으로 로그인하고 연동하기';
+        }
+    }
+    function renderSyncIfOpen() { if (document.getElementById('sheet').classList.contains('open')) renderSync(); }
+    function updateSyncDot() { document.getElementById('menuBtn').classList.toggle('synced', !!sync.user); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
     let toastTimer;
     function showToast(msg) {
         const t = document.getElementById('toast');
@@ -1315,6 +1523,7 @@
     document.getElementById('menuBtn').onclick = openSheet;
     document.getElementById('closeSheetBtn').onclick = closeSheet;
     document.getElementById('planApplyBtn').onclick = applyPlan;
+    document.getElementById('syncBtn').onclick = syncButton;
     document.getElementById('closeMissedBtn').onclick = closeSheet;
     document.getElementById('paceStr').onclick = () => { if (missedCache.length) openMissed(); };
     document.getElementById('sheetBackdrop').onclick = closeSheet;
@@ -1350,6 +1559,7 @@
     applySkin(currentSkin());
     renderAll();
     if (filled) showToast(`12월 13일까지의 본문을 모두 읽음으로 정리했습니다`);
+    if (storageGet(SYNC_ON_KEY)) loadSyncModule().catch(() => {});
 
     // [추가] 오프라인 작동용 서비스 워커 (GitHub Pages 등 https 주소에서만)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
