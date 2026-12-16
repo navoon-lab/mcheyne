@@ -160,6 +160,12 @@
         .list-title { font-size: 0.95rem; font-weight: 700; color: var(--strong); }
         .day-count { font-size: 0.85rem; font-weight: 700; color: var(--muted); transition: color 0.2s; }
         .day-count.done { color: var(--checked); }
+        /* [수정] 완독 표시를 목록 아래 띠 대신 제목 줄 오른쪽에 (글자가 커도 잘리지 않음) */
+        .day-count.done {
+            background: var(--checked-bg); border: 1px solid var(--checked); border-radius: 14px;
+            padding: 3px 10px; font-size: 0.82rem; white-space: nowrap; animation: pop 0.35s ease;
+        }
+        .list-head { align-items: center; gap: 8px; }
 
         .chapter-list {
             list-style: none; padding: 0; margin: 0;
@@ -829,9 +835,10 @@
                 : '이날은 플랜상 배정된 본문이 없습니다.'}</li>`;
         }
         const countEl = document.getElementById('dayCount');
-        countEl.textContent = `${done} / ${readings.length}`;
-        countEl.classList.toggle('done', readings.length > 0 && done === readings.length);
-        document.getElementById('doneBanner').classList.toggle('show', readings.length > 0 && done === readings.length);
+        const allDone = readings.length > 0 && done === readings.length;
+        countEl.textContent = allDone ? `✓ 모두 읽음 ${done}/${readings.length}` : `${done} / ${readings.length}`;
+        countEl.classList.toggle('done', allDone);
+        document.getElementById('doneBanner').classList.remove('show');
 
         // [추가] 밀린 날을 보는 중이면 다음 밀린 날로 넘어가는 버튼
         const nextBtn = document.getElementById('nextMissedBtn');
