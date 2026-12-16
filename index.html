@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <!-- [수정] 손가락 확대 허용 (user-scalable=no 제거), 노치 화면 대응 -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- [추가] 주소창·상태바를 앱 색으로 -->
     <meta name="theme-color" content="#1565C0">
     <meta name="mobile-web-app-capable" content="yes">
@@ -81,7 +81,7 @@
             margin: 0; padding: 0;
             height: 100vh; height: 100dvh;
             display: flex; justify-content: center; align-items: center;
-            overflow: hidden; touch-action: manipulation;
+            overflow: hidden; touch-action: pan-x pan-y;
             transition: background-color 0.25s;
         }
 
@@ -1568,6 +1568,10 @@
     renderAll();
     if (filled) showToast(`12월 13일까지의 본문을 모두 읽음으로 정리했습니다`);
     if (storageGet(SYNC_ON_KEY)) loadSyncModule().catch(() => {});
+
+    // [추가] 화면 확대 막기: 두 손가락 확대·두 번 탭 확대 차단 (스크롤은 그대로)
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault());
 
     // [추가] 오프라인 작동용 서비스 워커 (GitHub Pages 등 https 주소에서만)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
