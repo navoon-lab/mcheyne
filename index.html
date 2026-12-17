@@ -840,16 +840,19 @@
         countEl.classList.toggle('done', allDone);
         document.getElementById('doneBanner').classList.remove('show');
 
-        // [추가] 밀린 날을 보는 중이면 다음 밀린 날로 넘어가는 버튼
+        // [수정] '밀린 읽기 따라 읽기' 중일 때만 안내 버튼을 보임
+        //   (전에는 지난 날짜를 열기만 해도 '모두 마치셨습니다'가 떠서, 밀린 게 없어도 노란 상자가 보였음)
         const nextBtn = document.getElementById('nextMissedBtn');
         const others = missedCache.filter(m => m.key !== dateKey);
         const viewingPast = dateKey < formatDateKey(new Date());
-        if (viewingPast && others.length) {
+        if (!catchUpMode) {
+            nextBtn.classList.remove('show');
+        } else if (viewingPast && others.length) {
             const next = others.find(m => m.key > dateKey) || others[0];
             nextBtn.textContent = `다음 밀린 날: ${dateLabel(next.date)} ›`;
             nextBtn.onclick = () => goToDate(next.date);
             nextBtn.classList.add('show');
-        } else if (viewingPast && !others.length && done === readings.length) {
+        } else if (!missedCache.length) {
             nextBtn.textContent = '밀린 읽기를 모두 마치셨습니다 · 오늘로 돌아가기 ›';
             nextBtn.onclick = goToday;
             nextBtn.classList.add('show');
@@ -983,7 +986,11 @@
         document.getElementById('sheetBackdrop').classList.add('open');
     }
 
+    // 밀린 읽기 목록(또는 '다음 밀린 날')에서 들어온 경우에만 켜짐. 달력·오늘 버튼으로 옮기면 꺼짐
+    let catchUpMode = false;
+
     function goToDate(d) {
+        catchUpMode = true;
         closeSheet();
         selectedDate = startOfDay(d);
         calDate = startOfDay(d);
@@ -1056,7 +1063,7 @@
             }
             el.setAttribute('aria-label', `${d.getMonth() + 1}월 ${d.getDate()}일, ${Math.min(n, total)}/${total} 읽음`);
             // [버그수정] 날짜를 누르면 진행률까지 함께 갱신
-            el.onclick = () => { selectedDate = d; calDate = d; renderAll(); };
+            el.onclick = () => { catchUpMode = false; selectedDate = d; calDate = d; renderAll(); };
             grid.appendChild(el);
         });
     }
@@ -1072,6 +1079,7 @@
     }
 
     function goToday() {
+        catchUpMode = false;
         selectedDate = startOfDay(new Date());
         calDate = startOfDay(new Date());
         renderAll();
@@ -1517,7 +1525,7 @@
         if (nowKey !== lastTodayKey) {
             const wasOnToday = formatDateKey(selectedDate) === lastTodayKey;
             lastTodayKey = nowKey;
-            if (wasOnToday) { selectedDate = startOfDay(new Date()); calDate = startOfDay(new Date()); }
+            if (wasOnToday) { catchUpMode = false; selectedDate = startOfDay(new Date()); calDate = startOfDay(new Date()); }
         }
         progress = loadProgress();
         renderAll();
