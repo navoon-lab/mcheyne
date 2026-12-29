@@ -123,7 +123,7 @@
         }
         .menu-btn.needs-backup .alert-dot { display: block; }
 
-        /* [추가] 누적 독수: 전체·구약·신약·시편을 한 칸에 잇고 전체 쪽만 금빛이 은은하게 번짐, 아래 선 하나가 지금 읽는 독 (사용자가 고른 안) */
+        /* [추가] 누적 독수: 전체·구약·신약·시편을 한 칸에 잇고 전체 쪽만 금빛이 은은하게 번짐 (사용자가 고른 안) */
         .total {
             display: block; width: 100%; margin: 0 0 10px; padding: 0; border: none; background: none;
             color: inherit; font-family: inherit; text-align: center; cursor: pointer;
@@ -140,11 +140,6 @@
         .total-row .total-all small { color: var(--hd-text); }
         .total-row .total-all b { font-weight: 400; color: var(--acc-month); }
         .total-row i { font-style: normal; font-weight: 400; font-size: 0.86rem; letter-spacing: 0; margin-left: 2px; }
-        .total-bar { display: flex; align-items: center; gap: 10px; margin-top: calc(6px + 4px * var(--s, 0)); font-size: 1rem; line-height: 20px; color: var(--acc-month); white-space: nowrap; }
-        .total-now { display: flex; align-items: center; gap: 5px; }
-        .total-track { flex: 1; height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--acc-month) var(--p, 0%), var(--hd-track) var(--p, 0%)); }
-        /* 中은 어느 기기에서나 같은 모양이 되도록 선으로 그림 */
-        .total-now svg { display: block; flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         .container.cal-week .total { margin-bottom: calc(10px + 6px * var(--s, 0)); }
         .container.cal-week .hd-row { margin-bottom: calc(12px + 4px * var(--s, 0)); }
         .container.cal-week header { padding-top: calc(14px + 2px * var(--s, 0)); padding-bottom: calc(14px + 4px * var(--s, 0)); }
@@ -155,25 +150,29 @@
         .container.cal-month .total-row small { font-size: 0.74rem; line-height: 1.15; }
         .container.cal-month .total-row b { font-size: 1.25rem; line-height: 1.05; }
         .container.cal-month .total-all, .container.cal-month .total-parts { padding: 3px 0; }
-        .container.cal-month .total-bar { margin-top: 5px; }
         /* 낮은 화면: 이름과 숫자를 한 줄에 붙임 */
         @media (max-height: 700px) {
             .container.container .total-row small { display: inline; margin-right: 4px; font-size: 0.74rem; }
             .container.container .total-all, .container.container .total-parts { padding: 3px 0; }
             .container.container .total-row b { display: inline; font-size: 1.15rem; line-height: 1.1; }
             .container.container .total-row i { font-size: 0.74rem; }
-            .container.container .total-bar { margin-top: 2px; }
         }
         /* 탭(세로): 화면 전체를 1.5배로 키워 휴대폰과 같은 비율로 채움 */
         @media (min-width: 700px) and (min-height: 1000px) { .container { zoom: 1.5; height: calc(96dvh / 1.5); } }
 
-        .hd-stats { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 7px; }
+        .hd-stats { display: grid; grid-template-columns: 0.78fr 1.34fr 1fr; gap: 7px; }
         .stat {
             background: var(--hd-tile); border-radius: 12px; padding: 8px 10px 9px 10px;
             min-width: 0; border: none; color: inherit; font-family: inherit; text-align: left;
         }
         /* 이름 글자: 처음(0.7rem)의 넓이 2배 = 0.7 × √2 (사용자 요청) */
         .stat-label { font-size: 0.99rem; font-weight: 400; letter-spacing: -0.4px; line-height: 1.25; color: var(--hd-text); white-space: nowrap; }
+        /* 「2026년 2독 中」: 지금 읽는 독. 中은 어느 기기에서나 같은 모양이 되도록 선으로 그림 (금색, 사용자가 고름) */
+        .stat.year .stat-label { display: flex; align-items: center; gap: 5px; }
+        .year-now { display: flex; align-items: center; gap: 3px; color: var(--acc-year); }
+        .year-now[hidden] { display: none; }
+        .year-now svg { display: block; flex: none; width: 17px; height: 17px; fill: none; stroke: var(--acc-month); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .year-now.done svg { display: none; }
         .stat-value { font-size: 1.08rem; font-weight: 400; margin: 1px 0 5px 0; letter-spacing: -0.3px; white-space: nowrap; }
         .stat.month .stat-value { color: var(--acc-month); }
         .stat.year .stat-value { color: var(--acc-year); }
@@ -503,7 +502,6 @@
         </div>
         <button class="total" id="totalBtn" type="button">
             <span class="total-row" id="totalRow" aria-hidden="true"></span>
-            <span class="total-bar" id="totalBar" aria-hidden="true"><span class="total-now"><span id="totalNow"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8"/><rect x="7" y="8.8" width="10" height="5.6" rx=".8"/><path d="M12 5.8V18.4"/></svg></span><span class="total-track"></span><span id="totalPct"></span></span>
         </button>
         <div class="hd-stats">
             <div class="stat month">
@@ -512,7 +510,7 @@
                 <div class="progress-track"><div class="progress-fill" id="monthBar"></div></div>
             </div>
             <div class="stat year">
-                <div class="stat-label" id="yearLabel"></div>
+                <div class="stat-label"><span id="yearLabel"></span><span class="year-now" id="yearNow"><span id="yearNowNum"></span><svg viewBox="0 0 24 24" role="img" aria-label="읽는 중"><circle cx="12" cy="12" r="10.8"/><rect x="7" y="8.8" width="10" height="5.6" rx=".8"/><path d="M12 5.8V18.4"/></svg></span></div>
                 <div class="stat-value" id="yearPercent">0%</div>
                 <div class="progress-track"><div class="progress-fill" id="yearBar"></div></div>
             </div>
@@ -1001,6 +999,12 @@
 
         document.getElementById('monthLabel').textContent = `${month + 1}월`;
         document.getElementById('yearLabel').textContent = `${year}년`;
+        // 지금 읽는 독은 올해를 볼 때만. 올해 분량을 다 읽고 독수도 딱 채웠으면 「2독 ✓」
+        const t = totals(counts);
+        const finished = t.done > 0 && t.items % ITEMS_PER_PASS === 0 && checkedYear >= yearTotal;
+        document.getElementById('yearNow').hidden = year !== new Date().getFullYear();
+        document.getElementById('yearNow').classList.toggle('done', finished);
+        document.getElementById('yearNowNum').textContent = finished ? `${t.done}독 ✓` : `${t.done + 1}독`;
 
         const fmt = v => (v >= 10 ? Math.floor(v) : Number(v).toFixed(1)) + '%';
         document.getElementById('monthPercent').textContent = fmt(pctMonth);
@@ -1123,8 +1127,8 @@
         const rows = Math.ceil(list.children.length / (list.classList.contains('few') ? 1 : 2)) || 1;
         const used = document.querySelector('header').offsetHeight + document.querySelector('.list-inner').offsetHeight + 20 +
             document.querySelector('.cal-nav').offsetHeight + 22 + 3 + 56 + 11;       // 요일·칸 사이·날짜 칸(56px)·아래 여백
-        // --s 가 1 늘 때 커지는 높이: 본문 칸 8 + 간격 5(줄마다), 누적 숫자 17, 그 밖의 여백, 요일 줄 10, 날짜 칸 18
-        const grow = rows * 13 + 17 + 48 + 28;
+        // --s 가 1 늘 때 커지는 높이: 본문 칸 8 + 간격 5(줄마다), 누적 숫자 13, 그 밖의 여백, 요일 줄 10, 날짜 칸 18
+        const grow = rows * 13 + 13 + 48 + 28;
         box.style.setProperty('--s', Math.max(0, Math.min(1.35, (box.clientHeight - used) / grow)).toFixed(3));
     }
 
@@ -1254,7 +1258,7 @@
     }
 
     // 구약(시편 제외)·신약·시편을 각각 몇 번 읽었는지. 1독에 구약 1번, 신약·시편 2번 (읽기표에서 본문 수를 셈)
-    const PARTS = [{ name: '구약', unit: '독', times: 1 }, { name: '신약', unit: '독', times: 2 }, { name: '시편', unit: '번', times: 2 }];
+    const PARTS = [{ name: '구약', unit: '독', times: 1 }, { name: '신약', unit: '독', times: 2 }, { name: '시편', unit: '독', times: 2 }];
     const NT_FIRST = bibleOrder.indexOf('Mt');
     function partOf(raw) {
         const bk = raw.split(' ')[0];
@@ -1277,9 +1281,6 @@
         const cell = (name, n, unit, cls = '') => `<span class="${cls}"><small>${name}</small><b>${n}<i>${unit}</i></b></span>`;
         document.getElementById('totalRow').innerHTML = cell('전체', t.done, '독', 'total-all') +
             `<span class="total-parts">${PARTS.map((p, i) => cell(p.name, parts[i], p.unit)).join('')}</span>`;
-        document.getElementById('totalNow').textContent = `${t.done + 1}독`;
-        document.getElementById('totalPct').textContent = `${t.pct}% ›`;
-        document.getElementById('totalBar').style.setProperty('--p', t.pct + '%');
         document.getElementById('totalBtn').setAttribute('aria-label',
             `전체 ${t.done}독, ${PARTS.map((p, i) => `${p.name} ${parts[i]}${p.unit}`).join(', ')}. 지금 ${t.done + 1}독째 ${t.pct}%. 해마다 보기`);
         if (document.getElementById('totalSheet').classList.contains('open')) renderTotalSheet(t);

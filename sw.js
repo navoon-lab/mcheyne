@@ -6,7 +6,7 @@ const WAIT = 4000;   // 이 시간(ms) 안에 못 받으면 사본을 먼저 열
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './firebase-sync.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 
@@ -20,7 +20,8 @@ self.addEventListener('activate', e => {
 
 // 새 파일을 끝까지 받아 저장. 정상 응답(200)만 저장함 — 오류 화면이 사본을 덮지 않게
 async function fromNetwork(req) {
-  const res = await fetch(req);
+  // no-cache: GitHub가 허락한 10분짜리 브라우저 사본을 쓰지 않고, 바뀌었는지 열 때마다 직접 확인
+  const res = await fetch(req, { cache: 'no-cache' });
   if (res.status === 200) {
     const copy = res.clone();
     try { await (await caches.open(CACHE)).put(req, copy); } catch (e) {}
