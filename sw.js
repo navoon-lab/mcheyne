@@ -1,9 +1,9 @@
 // 맥체인 2독 — 오프라인 작동용 서비스 워커
 // 인터넷이 되면 GitHub의 최신 파일을 받아 쓰고, 안 되거나 느리면 저장해 둔 사본으로 실행합니다.
 const PREFIX = 'mcheyne-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const WAIT = 4000;   // 이 시간(ms) 안에 못 받으면 사본을 먼저 열고, 새 파일은 다음에 열 때 씀
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './firebase-sync.js'];
+const FILES = ['./', './index.html', './manifest.json', './icon-light-192.png', './icon-light-512.png', './icon-light-maskable-512.png', './firebase-sync.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))));
