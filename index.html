@@ -1110,8 +1110,8 @@
         if (progress[id]) maybeShowVerse(id);
     }
 
-    // [추가] 오늘 본문의 마지막 칸을 체크하면 말씀에 관한 성구(개역한글)를 하나 보여 줌
-    //   오늘 날짜만, 하루에 한 번만. 모든 성구가 한 번씩 나온 뒤에 다시 섞음. 체크 기록과는 따로 저장(mcheyne_verse)
+    // [추가] 하루 본문의 마지막 칸을 체크하면 말씀에 관한 성구(개역한글)를 하나 보여 줌
+    //   미리 읽은 날·지난 날도 나옴. 날짜마다 한 번만. 모든 성구가 한 번씩 나온 뒤에 다시 섞음. 체크 기록과는 따로 저장(mcheyne_verse)
     const VERSE_KEY = 'mcheyne_verse';
     const VERSES = [
         ["신명기 30:14", "오직 그 말씀이 네게 심히 가까워서 네 입에 있으며 네 마음에 있은즉 네가 이를 행할 수 있느니라"],
@@ -1154,6 +1154,8 @@
         try { verseState = JSON.parse(storageGet(VERSE_KEY)); } catch (e) {}
         if (!verseState || typeof verseState !== 'object') verseState = {};
         if (!Array.isArray(verseState.left)) verseState.left = [];
+        if (!Array.isArray(verseState.days)) verseState.days = verseState.day ? [verseState.day] : [];   // 이미 보여 준 날짜들
+        delete verseState.day;
         return verseState;
     }
     function nextVerse(st) {
@@ -1170,19 +1172,21 @@
         return VERSES.find(v => v[0] === st.last);
     }
     function maybeShowVerse(id) {
-        const today = formatDateKey(new Date());
-        if (formatDateKey(selectedDate) !== today) return;
+        const dateKey = formatDateKey(selectedDate);
         const readings = getReadings(selectedDate);
-        if (!readings.length || !readings.every(r => progress[itemId(today, r)])) return;
+        if (!readings.length || !readings.every(r => progress[itemId(dateKey, r)])) return;
         const st = loadVerseState();
-        if (st.day === today) return;
+        if (st.days.includes(dateKey)) return;
         const [ref, text] = nextVerse(st);
-        st.day = today;
+        st.days = [...st.days, dateKey].slice(-800);
         storageSet(VERSE_KEY, JSON.stringify(st));
         const textEl = document.getElementById('verseText');
         textEl.textContent = text;
         textEl.className = `verse-text ${text.length > 62 ? 'l' : text.length > 42 ? 'm' : ''}`;
         document.getElementById('verseRef').textContent = ref;
+        const isToday = dateKey === formatDateKey(new Date());
+        document.getElementById('verseDone').textContent =
+            `${isToday ? '오늘' : `${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일`} 말씀을 다 읽었습니다`;
         const layer = document.getElementById('verseLayer');
         layer.classList.add('open');
         layer.setAttribute('aria-hidden', 'false');
